@@ -1,0 +1,1446 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KP+GH Global Network Ledger</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<style>
+  :root{
+    --navy:#0F2942;
+    --navy-deep:#081826;
+    --slate:#44566B;
+    --paper:#F4F6F8;
+    --paper-line:#DDE3E9;
+    --ink:#182430;
+    --ink-soft:#5B6B7A;
+    --green:#1E6E4E;
+    --green-soft:#E4F2EA;
+    --brick:#A03F2A;
+    --brick-soft:#F7E8E3;
+    --gold:#9C7A3C;
+    --gold-soft:#F3EBD9;
+    --amber:#B08327;
+    --amber-soft:#FBF1DD;
+    --rule:#C9D2DA;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'IBM Plex Sans', sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .serif{font-family:'Newsreader', serif;}
+  .mono{font-family:'IBM Plex Mono', monospace;}
+
+  /* ---------- Header ---------- */
+  header.masthead{
+    background:var(--navy);
+    color:#fff;
+    padding:0;
+    position:relative;
+    overflow:hidden;
+  }
+  .masthead-inner{
+    max-width:1180px;
+    margin:0 auto;
+    padding:56px 32px 40px;
+    position:relative;
+    z-index:2;
+  }
+  .masthead-tickrail{
+    position:absolute;
+    top:0; bottom:0; left:0;
+    width:100%;
+    z-index:1;
+    opacity:0.14;
+    background-image:repeating-linear-gradient(90deg, #fff 0, #fff 1px, transparent 1px, transparent 64px);
+  }
+  .eyebrow{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    letter-spacing:0.14em;
+    text-transform:uppercase;
+    color:#9FB4C8;
+    margin:0 0 14px;
+  }
+  h1.title{
+    font-family:'Newsreader', serif;
+    font-weight:500;
+    font-size:clamp(34px, 5vw, 54px);
+    line-height:1.08;
+    margin:0 0 10px;
+    letter-spacing:-0.01em;
+  }
+  h1.title em{
+    font-style:italic;
+    font-weight:400;
+    color:#B9C9D8;
+  }
+  .subtitle{
+    color:#C4D2DE;
+    font-size:16px;
+    max-width:620px;
+    line-height:1.55;
+    margin:0 0 32px;
+  }
+  .updated-line{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12.5px;
+    color:#8DA3B8;
+    border-top:1px solid rgba(255,255,255,0.16);
+    padding-top:14px;
+    margin-top:8px;
+    display:flex;
+    gap:28px;
+    flex-wrap:wrap;
+  }
+  .updated-line b{color:#fff; font-weight:500;}
+
+  /* ---------- Hero ledger strip ---------- */
+  .ledger-strip{
+    max-width:1180px;
+    margin:-30px auto 0;
+    padding:0 32px;
+    position:relative;
+    z-index:3;
+  }
+  .ledger-cards{
+    display:grid;
+    grid-template-columns:repeat(3, 1fr);
+    gap:1px;
+    background:var(--paper-line);
+    border:1px solid var(--paper-line);
+    box-shadow:0 12px 32px -14px rgba(15,41,66,0.28);
+  }
+  .ledger-card{
+    background:#fff;
+    padding:26px 26px 22px;
+    position:relative;
+  }
+  .ledger-card .lc-label{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11.5px;
+    letter-spacing:0.1em;
+    text-transform:uppercase;
+    color:var(--ink-soft);
+    margin-bottom:10px;
+  }
+  .ledger-card .lc-value{
+    font-family:'Newsreader', serif;
+    font-size:40px;
+    font-weight:500;
+    line-height:1;
+    color:var(--navy);
+  }
+  .ledger-card .lc-delta{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12.5px;
+    margin-top:10px;
+    display:flex;
+    gap:12px;
+  }
+  .pill{
+    display:inline-flex;
+    align-items:center;
+    gap:5px;
+    padding:2px 8px;
+    border-radius:2px;
+    font-weight:500;
+  }
+  .pill.up{background:var(--green-soft); color:var(--green);}
+  .pill.down{background:var(--brick-soft); color:var(--brick);}
+  .pill.flat{background:#EEF1F3; color:var(--ink-soft);}
+
+  /* ---------- Nav ---------- */
+  nav.section-nav{
+    max-width:1180px;
+    margin:0 auto;
+    padding:0 32px;
+    display:flex;
+    gap:2px;
+  }
+  .section-nav-bar{
+    background:#EFF2F5;
+    border-top:1px solid var(--paper-line);
+    border-bottom:1px solid var(--paper-line);
+    position:sticky;
+    top:0;
+    z-index:20;
+    box-shadow:0 2px 8px -4px rgba(15,41,66,0.15);
+  }
+  nav.section-nav button{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12.5px;
+    letter-spacing:0.06em;
+    text-transform:uppercase;
+    color:var(--ink-soft);
+    text-decoration:none;
+    background:none;
+    border:none;
+    border-bottom:3px solid transparent;
+    padding:16px 18px;
+    cursor:pointer;
+    transition:color .15s, border-color .15s, background .15s;
+  }
+  nav.section-nav button:hover{
+    color:var(--navy);
+    background:rgba(15,41,66,0.04);
+  }
+  nav.section-nav button.active{
+    color:var(--navy);
+    border-bottom-color:var(--navy);
+    background:#fff;
+  }
+
+  /* ---------- Main content ---------- */
+  main{max-width:1180px; margin:0 auto; padding:48px 32px 100px;}
+  section.block{margin-bottom:64px; scroll-margin-top:24px;}
+  .block-head{
+    display:flex;
+    align-items:baseline;
+    justify-content:space-between;
+    gap:16px;
+    margin-bottom:6px;
+    flex-wrap:wrap;
+  }
+  .block-head .num{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:13px;
+    color:var(--ink-soft);
+    margin-right:10px;
+  }
+  h2.block-title{
+    font-family:'Newsreader', serif;
+    font-size:28px;
+    font-weight:500;
+    margin:0;
+    color:var(--navy);
+  }
+  .block-desc{
+    color:var(--ink-soft);
+    font-size:14.5px;
+    max-width:640px;
+    line-height:1.6;
+    margin:6px 0 28px;
+  }
+  .rule-thick{
+    border:none;
+    border-top:2px solid var(--navy);
+    margin:0 0 28px;
+  }
+
+  /* ---------- Region tabs / cards ---------- */
+  .region-tabs{
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+    margin-bottom:22px;
+  }
+  .region-tab, .dcf-tab, .fwd-tab{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12.5px;
+    padding:8px 14px;
+    background:#fff;
+    border:1px solid var(--rule);
+    color:var(--ink-soft);
+    cursor:pointer;
+    display:flex;
+    align-items:center;
+    gap:8px;
+  }
+  .region-tab .count{color:var(--ink); font-weight:600;}
+  .region-tab.active, .dcf-tab.active, .fwd-tab.active{
+    border-color:var(--navy);
+    background:var(--navy);
+    color:#fff;
+  }
+  .region-tab.active .count{color:#fff;}
+
+  .office-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill, minmax(260px, 1fr));
+    gap:14px;
+  }
+  .office-card{
+    background:#fff;
+    border:1px solid var(--paper-line);
+    padding:18px 18px 14px;
+  }
+  .office-card .oc-name{
+    font-weight:600;
+    font-size:15px;
+    margin-bottom:10px;
+    display:flex;
+    justify-content:space-between;
+    align-items:baseline;
+    gap:8px;
+  }
+  .office-card .oc-total{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:13px;
+    color:var(--ink-soft);
+  }
+  .badge-row{display:flex; gap:6px; flex-wrap:wrap; margin-bottom:12px;}
+  .badge{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:10.5px;
+    padding:2px 7px;
+    border-radius:2px;
+    letter-spacing:0.02em;
+  }
+  .badge.new{background:var(--green-soft); color:var(--green);}
+  .badge.gone{background:var(--brick-soft); color:var(--brick);}
+  .badge.move{background:var(--amber-soft); color:var(--amber);}
+  .badge.retire{background:var(--gold-soft); color:var(--gold);}
+
+  .person-list{list-style:none; margin:0; padding:0; font-size:13px;}
+  .person-list li{
+    display:flex;
+    justify-content:space-between;
+    gap:10px;
+    padding:6px 0;
+    border-top:1px solid var(--paper-line);
+  }
+  .person-list li:first-child{border-top:none;}
+  .person-name{color:var(--ink);}
+  .person-role{color:var(--ink-soft); font-size:11.5px; margin-top:1px;}
+  .status-tag{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:10px;
+    white-space:nowrap;
+    padding:2px 6px;
+    border-radius:2px;
+    height:fit-content;
+  }
+  .status-tag.active{color:var(--ink-soft);}
+  .status-tag.new{background:var(--green-soft); color:var(--green);}
+  .status-tag.inactive{background:var(--brick-soft); color:var(--brick);}
+  .status-tag.moved{background:var(--amber-soft); color:var(--amber);}
+  .status-tag.retire{background:var(--gold-soft); color:var(--gold);}
+
+  /* ---------- Attrition breakdown card ---------- */
+  .attrition-wrap{
+    background:#fff;
+    border:1px solid var(--paper-line);
+    padding:26px 28px;
+    margin-bottom:28px;
+    display:grid;
+    grid-template-columns:1.1fr 1.4fr;
+    gap:32px;
+    align-items:center;
+  }
+  .attrition-headline .val{
+    font-family:'Newsreader', serif;
+    font-size:46px;
+    font-weight:500;
+    color:var(--navy);
+    line-height:1;
+  }
+  .attrition-headline .lbl{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11.5px;
+    text-transform:uppercase;
+    letter-spacing:0.08em;
+    color:var(--ink-soft);
+    margin-top:8px;
+  }
+  .attrition-bars{display:flex; flex-direction:column; gap:10px;}
+  .attrition-bar-row{display:grid; grid-template-columns:140px 1fr 50px; align-items:center; gap:10px; font-size:12.5px;}
+  .attrition-bar-track{height:8px; background:var(--paper); border:1px solid var(--rule); position:relative;}
+  .attrition-bar-fill{height:100%;}
+  .attrition-bar-fill.retire{background:var(--gold);}
+  .attrition-bar-fill.left{background:var(--brick);}
+  .attrition-bar-fill.special{background:var(--slate);}
+  .attrition-bar-fill.other{background:#B7C0C8;}
+  @media (max-width:720px){ .attrition-wrap{grid-template-columns:1fr;} }
+
+  /* ---------- Kudos world section ---------- */
+  .continent-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit, minmax(320px, 1fr));
+    gap:20px;
+  }
+  .continent-card{
+    background:#fff;
+    border:1px solid var(--paper-line);
+  }
+  .continent-card .cc-head{
+    background:var(--navy);
+    color:#fff;
+    padding:12px 18px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+  }
+  .continent-card .cc-body{padding:6px 18px 14px;}
+  .country-row{
+    padding:10px 0;
+    border-top:1px solid var(--paper-line);
+  }
+  .country-row:first-child{border-top:none;}
+  .country-name{
+    font-weight:600;
+    font-size:13.5px;
+    margin-bottom:4px;
+  }
+  .firm-line{
+    display:flex;
+    justify-content:space-between;
+    gap:10px;
+    font-size:12.5px;
+    color:var(--ink-soft);
+    padding:2px 0;
+  }
+  .firm-line .fname{color:var(--ink);}
+
+  /* ---------- WrkPod tracker ---------- */
+  .tracker-wrap{
+    background:#fff;
+    border:1px solid var(--paper-line);
+    padding:32px;
+  }
+  .tracker-numbers{
+    display:flex;
+    justify-content:space-between;
+    align-items:baseline;
+    flex-wrap:wrap;
+    gap:16px;
+    margin-bottom:18px;
+  }
+  .tracker-numbers .tn-current .val{
+    font-family:'Newsreader', serif;
+    font-size:44px;
+    font-weight:500;
+    color:var(--navy);
+  }
+  .tracker-numbers .tn-current .lbl,
+  .tracker-numbers .tn-target .lbl{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11.5px;
+    text-transform:uppercase;
+    letter-spacing:0.08em;
+    color:var(--ink-soft);
+  }
+  .tracker-numbers .tn-target .val{
+    font-family:'Newsreader', serif;
+    font-size:26px;
+    font-weight:500;
+    color:var(--ink-soft);
+  }
+  .progress-track{
+    height:10px;
+    background:var(--paper);
+    border:1px solid var(--rule);
+    position:relative;
+    margin-bottom:6px;
+  }
+  .progress-fill{
+    height:100%;
+    background:linear-gradient(90deg, var(--navy), var(--green));
+  }
+  .progress-caption{
+    display:flex;
+    justify-content:space-between;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    color:var(--ink-soft);
+    margin-bottom:28px;
+  }
+  .wrkpod-table{width:100%; border-collapse:collapse; font-size:13.5px;}
+  .wrkpod-table th{
+    text-align:left;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    text-transform:uppercase;
+    letter-spacing:0.06em;
+    color:var(--ink-soft);
+    padding:8px 10px;
+    border-bottom:2px solid var(--navy);
+  }
+  .wrkpod-table td{
+    padding:12px 10px;
+    border-bottom:1px solid var(--paper-line);
+    vertical-align:top;
+  }
+  .wrkpod-table td.num{font-family:'IBM Plex Mono', monospace; text-align:right;}
+  .wrkpod-table tr.total-row td{
+    font-weight:600;
+    border-top:2px solid var(--navy);
+    border-bottom:none;
+  }
+
+  /* ---------- Revenue bars (trajectory) ---------- */
+  .rev-bar-row{margin-bottom:20px;}
+  .rev-bar-labels{display:flex; justify-content:space-between; font-size:12.5px; margin-bottom:6px;}
+  .rev-bar-labels .period{font-weight:600; color:var(--ink);}
+  .rev-bar-labels .figures{font-family:'IBM Plex Mono', monospace; color:var(--ink-soft);}
+  .rev-bar-track{height:26px; background:var(--paper); border:1px solid var(--rule); position:relative; overflow:visible;}
+  .rev-seg{position:absolute; top:0; height:100%; z-index:2;}
+  .rev-bar-fill{height:100%; background:var(--navy); position:relative; z-index:2;}
+  .rev-bar-fill.runrate{background:repeating-linear-gradient(45deg, var(--gold), var(--gold) 6px, #C9A94D 6px, #C9A94D 12px); opacity:0.85; position:absolute; top:0; left:0; height:100%; z-index:1;}
+  .rev-bar-legend{display:flex; gap:18px; font-family:'IBM Plex Mono', monospace; font-size:11px; color:var(--ink-soft); margin-top:14px;}
+  .rev-bar-legend span{display:flex; align-items:center; gap:6px;}
+  .rev-swatch{width:12px; height:12px; display:inline-block;}
+  .rev-swatch.solid{background:var(--navy);}
+  .rev-swatch.hatch{background:repeating-linear-gradient(45deg, var(--gold), var(--gold) 3px, #C9A94D 3px, #C9A94D 6px);}
+
+  /* ---------- Performance / 5-year plan bars ---------- */
+  .plan-row{display:grid; grid-template-columns:56px 1fr; align-items:center; gap:10px; margin-bottom:3px;}
+  .plan-row .plan-label{font-family:'IBM Plex Mono', monospace; font-size:10.5px; color:var(--ink-soft); text-align:right;}
+  .plan-track{height:16px; position:relative; display:flex; align-items:center;}
+  .plan-seg{height:14px; position:relative;}
+  .plan-seg.hist{background:var(--navy);}
+  .plan-seg.plan{background:repeating-linear-gradient(45deg, var(--amber), var(--amber) 4px, #D9B673 4px, #D9B673 8px);}
+  .plan-val{font-family:'IBM Plex Mono', monospace; font-size:9.5px; color:#fff; padding-left:4px; white-space:nowrap;}
+  .plan-legend{display:flex; gap:18px; font-family:'IBM Plex Mono', monospace; font-size:11px; color:var(--ink-soft); margin-top:16px;}
+
+  /* ---------- Footer ---------- */
+  footer{
+    background:var(--navy-deep);
+    color:#9FB0C0;
+    padding:40px 32px;
+  }
+  .footer-inner{
+    max-width:1180px;
+    margin:0 auto;
+    display:flex;
+    justify-content:space-between;
+    gap:40px;
+    flex-wrap:wrap;
+    font-size:12.5px;
+    line-height:1.7;
+  }
+  .footer-inner b{color:#fff;}
+  .footer-col{max-width:420px;}
+
+  @media (max-width:720px){
+    .ledger-cards{grid-template-columns:1fr;}
+    .masthead-inner{padding:40px 20px 32px;}
+    main{padding:32px 20px 70px;}
+    .footer-inner{flex-direction:column;}
+  }
+</style>
+</head>
+<body>
+
+<header class="masthead">
+  <div class="masthead-tickrail"></div>
+  <div class="masthead-inner">
+    <p class="eyebrow">KP+GH &middot; Global Network Ledger &middot; Investor Briefing</p>
+    <h1 class="title">Kelly+Partners <em>Global Network</em></h1>
+    <p class="subtitle">A live-verified ledger of offices, partners, and international affiliates spanning Australia, the United States, Ireland and the UK, Hong Kong, India, and the Philippines — Kelly+Partners offices, the Kudos International network, WrkPod's offshore workforce build-out, and Hello AI Collective — the ecosystem behind KP+GH's <strong style="color:#fff;">25,000 active clients</strong> (reported across Australia and the US).</p>
+    <div class="updated-line" id="updatedLine"></div>
+  </div>
+</header>
+
+<div class="section-nav-bar">
+<nav class="section-nav">
+  <button class="active" data-tab="kpg">01 &nbsp;Kelly+Partners Offices</button>
+  <button data-tab="kudos">02 &nbsp;Kudos International</button>
+  <button data-tab="wrkpod">03 &nbsp;WrkPod</button>
+  <button data-tab="helloai">04 &nbsp;Hello AI Collective</button>
+  <button data-tab="revenue">05 &nbsp;Revenue &amp; Growth</button>
+  <button data-tab="valuation">06 &nbsp;Valuation</button>
+  <button data-tab="performance">07 &nbsp;Performance</button>
+</nav>
+</div>
+
+<main>
+
+  <section class="block tab-panel" id="kpg">
+    <div class="block-head">
+      <h2 class="block-title"><span class="num">01</span>Kelly+Partners Offices</h2>
+    </div>
+    <p class="block-desc">Partner-level headcount across every operating office and internal business unit, live-verified against each office's public team listing. Status reflects change since the group's original baseline register.</p>
+    <hr class="rule-thick">
+    <div class="attrition-wrap" id="attritionWrap"></div>
+    <div class="region-tabs" id="regionTabs"></div>
+    <div class="office-grid" id="officeGrid"></div>
+  </section>
+
+  <section class="block tab-panel" id="kudos" style="display:none;">
+    <div class="block-head">
+      <h2 class="block-title"><span class="num">02</span>Kudos International</h2>
+    </div>
+    <p class="block-desc">KP+GH holds a controlling stake in Kudos International, a network of independent accounting firms spanning 51 countries. Member firms are tracked against the network's most recent ASX-disclosed member list.</p>
+    <hr class="rule-thick">
+    <div class="continent-grid" id="continentGrid"></div>
+  </section>
+
+  <section class="block tab-panel" id="wrkpod" style="display:none;">
+    <div class="block-head">
+      <h2 class="block-title"><span class="num">03</span>WrkPod</h2>
+    </div>
+    <p class="block-desc">WrkPod is KP+GH's Philippines-based offshore workforce platform, targeting 10,000 desks by end of 2028. Progress is tracked against publicly reported milestones and site-level workstation capacity.</p>
+    <hr class="rule-thick">
+    <div class="tracker-wrap">
+      <div class="tracker-numbers">
+        <div class="tn-current">
+          <div class="lbl">Current scale (reported / known capacity)</div>
+          <div class="val" id="wrkpodCurrent">—</div>
+        </div>
+        <div class="tn-target">
+          <div class="lbl">Target &middot; End of 2028</div>
+          <div class="val">10,000 desks</div>
+        </div>
+      </div>
+      <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+      <div class="progress-caption">
+        <span id="progressPct"></span>
+        <span id="progressRemaining"></span>
+      </div>
+      <table class="wrkpod-table">
+        <thead><tr><th>Location</th><th>Area</th><th style="text-align:right">Workstations</th></tr></thead>
+        <tbody id="wrkpodBody"></tbody>
+      </table>
+      <p style="font-size:11px; color:var(--ink-soft); font-style:italic; margin-top:10px;">Growth target: Iloilo is planned to expand to 2,400 workstations (currently 130 available).</p>
+    </div>
+  </section>
+
+  <section class="block tab-panel" id="helloai" style="display:none;">
+    <div class="block-head">
+      <h2 class="block-title"><span class="num">04</span>Hello AI Collective</h2>
+    </div>
+    <p class="block-desc">KP+GH holds a 50.10% controlling stake in Hello AI Collective, a UK-based AI consultancy, announced 12 March 2026. Founder Daniel Boyles retains 49.90% and becomes Head of AI for the whole KP+GH group, with a minimum 10-year commitment. Hello AI Hub, the group's AI training platform, is part of the same business.</p>
+    <hr class="rule-thick">
+
+    <div class="ledger-cards" id="helloAiKpiCards" style="margin-bottom:28px; box-shadow:none; border:1px solid var(--paper-line);"></div>
+
+    <div style="display:grid; grid-template-columns:1.1fr 1fr; gap:24px; align-items:start;">
+      <div class="tracker-wrap">
+        <div style="font-family:'IBM Plex Mono', monospace; font-size:11.5px; text-transform:uppercase; letter-spacing:0.08em; color:var(--ink-soft); margin-bottom:14px;">Team</div>
+        <table class="wrkpod-table">
+          <thead><tr><th>Name</th><th>Role</th><th>Since</th></tr></thead>
+          <tbody id="helloAiTeamBody"></tbody>
+        </table>
+        <p style="font-size:10.5px; color:var(--ink-soft); font-style:italic; margin-top:12px;">The team page (hello-ai.co.uk/team) is JavaScript-rendered and could not be fully retrieved automatically — this list is compiled from LinkedIn and press coverage and may not be complete.</p>
+      </div>
+      <div>
+        <div class="tracker-wrap" style="margin-bottom:20px;">
+          <div style="font-family:'IBM Plex Mono', monospace; font-size:11.5px; text-transform:uppercase; letter-spacing:0.08em; color:var(--ink-soft); margin-bottom:14px;">Partnerships to date</div>
+          <div id="helloAiPartners" style="display:flex; flex-wrap:wrap; gap:8px;"></div>
+        </div>
+        <div class="tracker-wrap">
+          <div style="font-family:'IBM Plex Mono', monospace; font-size:11.5px; text-transform:uppercase; letter-spacing:0.08em; color:var(--ink-soft); margin-bottom:14px;">Hello AI Hub &middot; training platform</div>
+          <table class="wrkpod-table"><tbody id="helloAiHubBody"></tbody></table>
+        </div>
+      </div>
+    </div>
+    <p style="font-size:11px; color:var(--ink-soft); font-style:italic; margin-top:20px;">Source: hello-ai.co.uk, hello-ai-hub.com, KP+GH ASX announcement (12 Mar 2026), Accountex London coverage (13-14 May 2026), LinkedIn.</p>
+  </section>
+
+  <section class="block tab-panel" id="revenue" style="display:none;">
+    <div class="block-head">
+      <h2 class="block-title"><span class="num">05</span>Revenue &amp; Growth</h2>
+    </div>
+    <p class="block-desc">Run-rate revenue reflects the annualised revenue disclosed by KP+GH at the time of each partnership — i.e. what the group would earn if every partnership had traded for a full 12 months. The revenue estimate reflects actual in-year contribution, pro-rated from each partnership's completion date. Source: ASX announcements (kellypartnersgroup.com.au/asx-announcements) and the group's internal acquisition bridge.</p>
+    <hr class="rule-thick">
+
+    <div class="ledger-cards" id="revenueKpiCards" style="margin-bottom:32px; box-shadow:none; border:1px solid var(--paper-line);"></div>
+
+    <div class="tracker-wrap" style="margin-bottom:28px;">
+      <div style="font-family:'IBM Plex Mono', monospace; font-size:11.5px; text-transform:uppercase; letter-spacing:0.08em; color:var(--ink-soft); margin-bottom:18px;">Revenue trajectory &middot; Reported/Estimate vs Full Run-Rate ($AUD m)</div>
+      <div id="revenueBars"></div>
+    </div>
+
+    <div style="display:grid; grid-template-columns:1.3fr 1fr; gap:24px; align-items:start;">
+      <div class="tracker-wrap">
+        <div style="font-family:'IBM Plex Mono', monospace; font-size:11.5px; text-transform:uppercase; letter-spacing:0.08em; color:var(--ink-soft); margin-bottom:14px;">Partnerships driving the forecast</div>
+        <table class="wrkpod-table">
+          <thead><tr><th>Date joined</th><th>Partnership</th><th style="text-align:right">Run-rate<br>(full year)</th><th style="text-align:right">FY2025<br>revenue</th><th style="text-align:right">FY2026<br>revenue</th><th style="text-align:right">FY2027<br>revenue</th></tr></thead>
+          <tbody id="revenuePartnershipBody"></tbody>
+        </table>
+      </div>
+      <div>
+        <div class="tracker-wrap" style="margin-bottom:20px;">
+          <div style="font-family:'IBM Plex Mono', monospace; font-size:11.5px; text-transform:uppercase; letter-spacing:0.08em; color:var(--ink-soft); margin-bottom:14px;">Bridge to FY2026 forecast</div>
+          <table class="wrkpod-table" id="revenueBridgeTable">
+            <tbody id="revenueBridgeBody"></tbody>
+          </table>
+        </div>
+        <div class="tracker-wrap">
+          <div style="font-family:'IBM Plex Mono', monospace; font-size:11.5px; text-transform:uppercase; letter-spacing:0.08em; color:var(--ink-soft); margin-bottom:14px;">Bridge to FY2027 forecast</div>
+          <table class="wrkpod-table" id="revenueBridge2027Table">
+            <tbody id="revenueBridge2027Body"></tbody>
+          </table>
+          <div style="font-size:10.5px; color:var(--ink-soft); margin-top:10px; font-style:italic;">FY2027 reflects only the remaining stub-period for FY2026-vintage partnerships reaching their first full 12 months — excludes FY2027 organic growth and any not-yet-known new partnerships.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block tab-panel" id="valuation" style="display:none;">
+    <div class="block-head">
+      <h2 class="block-title"><span class="num">06</span>Valuation &middot; Reverse DCF</h2>
+    </div>
+    <p class="block-desc">A reverse discounted cash flow: instead of forecasting a growth rate to derive a value, we solve for the growth rate the market is currently pricing in — the rate at which the intrinsic value per share equals today's KPG.AX share price. Perpetuity growth (3%) and desired return (10%) are held fixed. Year 1 is set to FY2027 (FY2026 already closed on 30 June 2026), estimated as FY2026 actual FCF ($10.51m) grown 15%.</p>
+    <hr class="rule-thick">
+
+    <div class="region-tabs" style="margin-bottom:22px;">
+      <button class="dcf-tab active" data-dcf="dcf10">10-Year Model</button>
+      <button class="dcf-tab" data-dcf="dcf20">20-Year Model</button>
+    </div>
+
+    <div class="ledger-cards" id="dcfKpiCards" style="margin-bottom:28px; box-shadow:none; border:1px solid var(--paper-line);"></div>
+
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:24px; align-items:start; margin-bottom:24px;">
+      <div class="tracker-wrap">
+        <div style="font-family:'IBM Plex Mono', monospace; font-size:11.5px; text-transform:uppercase; letter-spacing:0.08em; color:var(--ink-soft); margin-bottom:14px;">Inputs</div>
+        <table class="wrkpod-table" id="dcfInputsTable"><tbody></tbody></table>
+      </div>
+      <div class="tracker-wrap">
+        <div style="font-family:'IBM Plex Mono', monospace; font-size:11.5px; text-transform:uppercase; letter-spacing:0.08em; color:var(--ink-soft); margin-bottom:14px;">Valuation build-up</div>
+        <table class="wrkpod-table" id="dcfBuildTable"><tbody></tbody></table>
+      </div>
+    </div>
+
+    <div class="tracker-wrap">
+      <div style="font-family:'IBM Plex Mono', monospace; font-size:11.5px; text-transform:uppercase; letter-spacing:0.08em; color:var(--ink-soft); margin-bottom:14px;">Free cash flow &amp; present value by year</div>
+      <table class="wrkpod-table">
+        <thead><tr id="dcfYearHeader"></tr></thead>
+        <tbody id="dcfYearBody"></tbody>
+      </table>
+    </div>
+
+    <div style="margin-top:48px; padding-top:28px; border-top:2px solid var(--navy);">
+      <div class="block-head">
+        <h2 class="block-title" style="font-size:22px;">Forward DCF &middot; growth rate as input</h2>
+      </div>
+      <p class="block-desc">The reverse DCF above solves for the growth rate the market is pricing in. This forward DCF flips it around: you set the growth rate assumption, and it tells you what KPG would be worth. Drag the slider to test different growth scenarios against the current share price.</p>
+      <hr class="rule-thick">
+
+      <div class="region-tabs" style="margin-bottom:22px;">
+        <button class="fwd-tab active" data-fwd="fwd10">DCF 10yr (formula-driven)</button>
+        <button class="fwd-tab" data-fwd="fwdagm">DCF — AGM guidance scenario</button>
+        <button class="fwd-tab" data-fwd="fwd20">DCF 20yr</button>
+      </div>
+
+      <div class="tracker-wrap" style="margin-bottom:24px;">
+        <div style="display:flex; justify-content:space-between; align-items:baseline; margin-bottom:10px;">
+          <div id="fwdGrowthRangeLabel" style="font-family:'IBM Plex Mono', monospace; font-size:11.5px; text-transform:uppercase; letter-spacing:0.08em; color:var(--ink-soft);">Growth rate, Year 1-10</div>
+          <div class="mono" id="fwdGrowthLabel" style="font-size:20px; font-weight:600; color:var(--navy);">15.0%</div>
+        </div>
+        <input type="range" id="fwdGrowthSlider" min="-5" max="40" step="0.5" value="15" style="width:100%; accent-color:var(--navy);">
+        <div style="display:flex; justify-content:space-between; font-family:'IBM Plex Mono', monospace; font-size:10.5px; color:var(--ink-soft); margin-top:4px;">
+          <span>-5%</span><span>40%</span>
+        </div>
+        <div id="fwdAgmNote" style="display:none; font-size:10.5px; color:var(--ink-soft); margin-top:10px; font-style:italic;">In the AGM scenario, Years 1-5 (FY2027-FY2031) keep the fixed management guidance figures ($16m / $20m / $25m / $32m / $40m) regardless of the slider — only Years 6-10 respond to the growth rate.</div>
+      </div>
+
+      <div class="ledger-cards" id="fwdKpiCards" style="margin-bottom:28px; box-shadow:none; border:1px solid var(--paper-line);"></div>
+
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:24px; align-items:start; margin-bottom:24px;">
+        <div class="tracker-wrap">
+          <div style="font-family:'IBM Plex Mono', monospace; font-size:11.5px; text-transform:uppercase; letter-spacing:0.08em; color:var(--ink-soft); margin-bottom:14px;">Inputs</div>
+          <table class="wrkpod-table" id="fwdInputsTable"><tbody></tbody></table>
+        </div>
+        <div class="tracker-wrap">
+          <div style="font-family:'IBM Plex Mono', monospace; font-size:11.5px; text-transform:uppercase; letter-spacing:0.08em; color:var(--ink-soft); margin-bottom:14px;">Valuation build-up</div>
+          <table class="wrkpod-table" id="fwdBuildTable"><tbody></tbody></table>
+        </div>
+      </div>
+
+      <div class="tracker-wrap">
+        <div style="font-family:'IBM Plex Mono', monospace; font-size:11.5px; text-transform:uppercase; letter-spacing:0.08em; color:var(--ink-soft); margin-bottom:14px;">Free cash flow &amp; present value by year</div>
+        <table class="wrkpod-table">
+          <thead><tr id="fwdYearHeader"></tr></thead>
+          <tbody id="fwdYearBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="block tab-panel" id="performance" style="display:none;">
+    <div class="block-head">
+      <h2 class="block-title"><span class="num">07</span>Performance</h2>
+    </div>
+    <p class="block-desc">Revenue, EBITDA and NPATA track record (FY07-FY25 actual, FY26-FY31 company plan) against KP+GH's own 5-year plan.</p>
+    <hr class="rule-thick">
+
+    <div class="tracker-wrap" style="margin-bottom:16px;">
+      <div style="display:flex; justify-content:space-between; align-items:baseline; margin-bottom:14px; flex-wrap:wrap; gap:10px;">
+        <div class="mono" style="font-size:13px; color:var(--ink-soft);">Revenue CAGR since IPO: <span style="color:var(--navy); font-weight:600; font-size:16px;" id="planCagr"></span> &middot; NPATA CAGR since IPO: <span style="color:var(--navy); font-weight:600; font-size:16px;" id="npataCagr"></span> &middot; Current run-rate: <span style="color:var(--navy); font-weight:600; font-size:16px;" id="planRunRate"></span></div>
+        <div class="pill" style="background:var(--amber-soft); color:var(--amber);">FY26-FY31 = company plan, not a forecast or guidance</div>
+      </div>
+      <div style="position:relative; height:400px;"><canvas id="perfChart"></canvas></div>
+    </div>
+    <p style="font-size:11px; color:var(--ink-soft); font-style:italic; margin-top:-4px;">Source: KP+GH 2025 AGM Presentation (25 Nov 2025), slide 10 ("5-year plan"); run-rate updated to $164.2m per 1H26 Results (Feb 2026), slide 13. NPATA CAGR: KP+GH 1H26 Results, "Metrics since IPO" table (Parent Underlying NPATA, FY17 $3.4m -&gt; FY25 $9.1m).</p>
+
+    <div style="margin-top:40px; padding-top:24px; border-top:2px solid var(--navy);">
+      <div class="block-head">
+        <h2 class="block-title" style="font-size:22px;">What is the market actually paying?</h2>
+      </div>
+      <p class="block-desc">Share price alone doesn't say whether KPG is expensive or cheap — it needs to be measured against earnings. This converts price into two multiples: Market Cap / NPATA (a P/E-style multiple) and Enterprise Value / EBITDA, both computed using each year's actual weighted-average shares and net debt.</p>
+      <div style="position:relative; height:340px; margin-bottom:12px;"><canvas id="multipleChart"></canvas></div>
+      <p style="font-size:11px; color:var(--ink-soft); font-style:italic; margin-bottom:24px;" id="multipleNote"></p>
+      <div class="tracker-wrap">
+        <table class="wrkpod-table">
+          <thead><tr><th>Year</th><th style="text-align:right">Market Cap</th><th style="text-align:right">P/NPATA</th><th style="text-align:right">Enterprise Value</th><th style="text-align:right">EV/EBITDA</th></tr></thead>
+          <tbody id="multipleBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+
+<footer>
+  <div class="footer-inner">
+    <div class="footer-col">
+      <b>Methodology.</b> Kelly+Partners office data is verified directly against each office's public "meet the team" listing. Kudos International data reflects kudos-international.com plus the ASX announcement of 31 March 2025. WrkPod figures combine site-published workstation capacity with public press coverage (Philippine News Agency, The Chronicle).
+    </div>
+    <div class="footer-col">
+      <b>Confidentiality.</b> Prepared for informational discussion with prospective and existing investors. Not an offer or solicitation. Figures are compiled from public sources and may not reflect the Company's own internal records.
+    </div>
+  </div>
+</footer>
+
+<script id="dashboard-data" type="application/json">
+{"regions": {"Australia": [{"name": "Bendigo", "active": 4, "inactive": 1, "new": 1, "moved_in": 0, "moved_out": 0, "people": [{"name": "Dylan Simmons", "role": "Partner", "status": "New"}, {"name": "Peter Mulqueen", "role": "Senior Partner", "status": "Active"}, {"name": "Anthony Cappy", "role": "Partner", "status": "Active"}, {"name": "Annemarie McClure", "role": "Senior Partner", "status": "Active"}, {"name": "Stephen Griffin", "role": "Senior Partner", "status": "Inactive - Retired"}]}, {"name": "Brisbane CBD", "active": 1, "inactive": 0, "new": 0, "moved_in": 0, "moved_out": 1, "people": [{"name": "Luke Wolfe", "role": "Senior Partner", "status": "Active"}, {"name": "Danny Chiha", "role": "Senior Partner", "status": "Internal transfer -> Pittwater / Northern Beaches"}]}, {"name": "Bundall", "active": 1, "inactive": 0, "new": 0, "moved_in": 0, "moved_out": 0, "people": [{"name": "Luke Wolfe", "role": "Senior Partner", "status": "Active"}]}, {"name": "Canberra", "active": 3, "inactive": 0, "new": 0, "moved_in": 0, "moved_out": 3, "people": [{"name": "Paul Kuchta", "role": "Senior Partner", "status": "Active (also at Norwest)"}, {"name": "Scott Coombes", "role": "Senior Partner", "status": "Active (also at Norwest)"}, {"name": "Sean Walsh", "role": "Partner", "status": "Active"}, {"name": "Darren Hodgson", "role": "Senior Partner", "status": "Internal transfer -> Oran Park"}, {"name": "Lauren Helmrich", "role": "Managing Partner", "status": "Internal transfer -> Oran Park"}, {"name": "Kirsty Dawson", "role": "Partner", "status": "Internal transfer -> Oran Park"}]}, {"name": "Central Coast", "active": 3, "inactive": 0, "new": 0, "moved_in": 0, "moved_out": 0, "people": [{"name": "Scott Elwin", "role": "Senior Partner", "status": "Active"}, {"name": "Andrew Ridley", "role": "Partner", "status": "Active"}, {"name": "Meredith Lindsay", "role": "Partner - SMSF Specialist Advisor", "status": "Active"}]}, {"name": "Dungog_Gloucester", "active": 6, "inactive": 1, "new": 1, "moved_in": 0, "moved_out": 0, "people": [{"name": "Stuart Berry", "role": "Senior Partner", "status": "Active"}, {"name": "Bradley Crooks", "role": "Senior Partner", "status": "Active"}, {"name": "Alexandra Dunn", "role": "Partner", "status": "Active"}, {"name": "Michael Atkins", "role": "Partner", "status": "Active"}, {"name": "Peter Haigh", "role": "Partner", "status": "New (partner as of July 2024, internally promoted)"}, {"name": "Debbie Innes", "role": "HR Specialist", "status": "Active"}, {"name": "Mark Peper", "role": "Senior Partner", "status": "Inactive - Retired"}]}, {"name": "Griffith", "active": 9, "inactive": 2, "new": 0, "moved_in": 0, "moved_out": 0, "people": [{"name": "John Keenan", "role": "Regional Managing Partner", "status": "Active"}, {"name": "Karen Smith", "role": "Senior Partner", "status": "Active"}, {"name": "Allan Andreazza", "role": "Managing Partner", "status": "Active"}, {"name": "Renae Moseley", "role": "Partner - Audit", "status": "Active"}, {"name": "Angela Favell", "role": "Managing Partner", "status": "Active"}, {"name": "John Farronato", "role": "Senior Partner", "status": "Active"}, {"name": "Michael Harris", "role": "Senior Partner", "status": "Active"}, {"name": "Geoffrey Marin", "role": "Senior Partner", "status": "Active"}, {"name": "Yvette Stewart", "role": "HR Specialist", "status": "Active"}, {"name": "Sally Barbaro", "role": "Partner", "status": "Inactive - Departed"}, {"name": "Dianne Hicken", "role": "Partner", "status": "Inactive - Retired"}]}, {"name": "Inner West", "active": 2, "inactive": 0, "new": 0, "moved_in": 0, "moved_out": 0, "people": [{"name": "David Irwin", "role": "Partner", "status": "Active"}, {"name": "Michelle Irwin", "role": "Client Director", "status": "Active"}]}, {"name": "Leeton_Narrandera", "active": 1, "inactive": 1, "new": 0, "moved_in": 0, "moved_out": 0, "people": [{"name": "Scott Elwin", "role": "Senior Partner", "status": "Active"}, {"name": "Alison Elmer", "role": "Senior Partner", "status": "Inactive - Retired"}]}, {"name": "Maitland", "active": 2, "inactive": 0, "new": 0, "moved_in": 0, "moved_out": 0, "people": [{"name": "Ryan Threlfo", "role": "Senior Partner", "status": "Active"}, {"name": "James Carr", "role": "Senior Partner", "status": "Active"}]}, {"name": "Melbourne CBD", "active": 4, "inactive": 2, "new": 0, "moved_in": 0, "moved_out": 0, "people": [{"name": "Dylan Barry", "role": "Managing Partner", "status": "Active"}, {"name": "Paul Dobson", "role": "Senior Partner", "status": "Active"}, {"name": "Bronwyn Harris", "role": "Partner", "status": "Active"}, {"name": "Peter Clark", "role": "Consultant", "status": "Active"}, {"name": "Cathy Stewart", "role": "Partner", "status": "Inactive - Departed"}, {"name": "David Lee", "role": "Consultant", "status": "Inactive - Retired"}]}, {"name": "Newcastle", "active": 1, "inactive": 0, "new": 0, "moved_in": 0, "moved_out": 0, "people": [{"name": "Graeme Huggins", "role": "Partner", "status": "Active"}]}, {"name": "North Sydney", "active": 11, "inactive": 1, "new": 2, "moved_in": 1, "moved_out": 0, "people": [{"name": "Steve Nicholls", "role": "Managing Partner - Strata", "status": "Active"}, {"name": "Daniela Zachariou", "role": "Managing Partner", "status": "Active"}, {"name": "Ada Poon", "role": "Senior Partner - SMSF Specialist Advisor", "status": "Active"}, {"name": "Peter Dawkins", "role": "Consultant - Strata", "status": "Active"}, {"name": "Silje Hol", "role": "Partner - Strata", "status": "Active"}, {"name": "Vito Xu", "role": "Partner", "status": "New (partner as of 2025, internally promoted)"}, {"name": "Andrew Howe", "role": "Client Director - Audit Services", "status": "Internal transfer <- Sydney CBD"}, {"name": "Thomas Thomas", "role": "Partner - Strata", "status": "New (partner as of 2025, internally promoted)"}, {"name": "Susan Zhang", "role": "Partner", "status": "Active"}, {"name": "Mark Simonson", "role": "Partner - Audit", "status": "Active"}, {"name": "Iris Hou", "role": "Partner", "status": "Active"}, {"name": "Joel Russell", "role": "Partner - Strata", "status": "Inactive - Departed"}]}, {"name": "Northern Beaches", "active": 4, "inactive": 2, "new": 0, "moved_in": 0, "moved_out": 0, "people": [{"name": "Danny Chiha", "role": "Senior Partner", "status": "Active"}, {"name": "Steve Betts", "role": "Senior Partner", "status": "Active"}, {"name": "Natalie McDermott", "role": "Partner", "status": "Active"}, {"name": "Bianca Woodhouse", "role": "Partner", "status": "Active"}, {"name": "Tony Fenwicke", "role": "Client Director", "status": "Inactive - Retired"}, {"name": "Chris Dent", "role": "Partner", "status": "Inactive - Departed"}]}, {"name": "Norwest", "active": 2, "inactive": 0, "new": 0, "moved_in": 0, "moved_out": 0, "people": [{"name": "Paul Kuchta", "role": "Managing Partner", "status": "Active"}, {"name": "Scott Coombes", "role": "Senior Partner", "status": "Active"}]}, {"name": "Oran Park", "active": 3, "inactive": 0, "new": 0, "moved_in": 3, "moved_out": 0, "people": [{"name": "Lauren Helmrich", "role": "Managing Partner", "status": "Internal transfer <- Canberra"}, {"name": "Darren Hodgson", "role": "Senior Partner", "status": "Internal transfer <- Canberra"}, {"name": "Kirsty Dawson", "role": "Partner", "status": "Internal transfer <- Canberra"}]}, {"name": "Palm Beach", "active": 2, "inactive": 0, "new": 0, "moved_in": 0, "moved_out": 0, "people": [{"name": "Kate Flanagan", "role": "Partner", "status": "Active"}, {"name": "Deborah Barter", "role": "Partner", "status": "Active"}]}, {"name": "Pittwater", "active": 3, "inactive": 0, "new": 0, "moved_in": 0, "moved_out": 0, "people": [{"name": "Samantha Hyde", "role": "Partner", "status": "Active"}, {"name": "Danny Chiha", "role": "Senior Partner", "status": "Active"}, {"name": "Rex Hoeben", "role": "Senior Client Director", "status": "Active"}]}, {"name": "Singleton_TaylorsBeach", "active": 6, "inactive": 1, "new": 1, "moved_in": 0, "moved_out": 0, "people": [{"name": "Stuart Berry", "role": "Senior Partner", "status": "Active"}, {"name": "Bradley Crooks", "role": "Senior Partner", "status": "Active"}, {"name": "Alexandra Dunn", "role": "Partner", "status": "Active"}, {"name": "Michael Atkins", "role": "Partner", "status": "Active"}, {"name": "Peter Haigh", "role": "Partner", "status": "New (partner as of July 2024, internally promoted)"}, {"name": "Debbie Innes", "role": "HR Specialist", "status": "Active"}, {"name": "Mark Peper", "role": "Senior Partner", "status": "Inactive - Retired (dubbel geteld met Dungog_Gloucester - telt als 1 persoon)"}]}, {"name": "South West Sydney", "active": 5, "inactive": 0, "new": 0, "moved_in": 0, "moved_out": 0, "people": [{"name": "Peter Campbell", "role": "Senior Partner", "status": "Active"}, {"name": "Adam Quinn", "role": "Senior Partner", "status": "Active"}, {"name": "Karina Rauch", "role": "Partner", "status": "Active"}, {"name": "Kim Meredith", "role": "Senior Partner - SMSF Specialist Advisor", "status": "Active"}, {"name": "Daniel Kuchta", "role": "Partner - Audit Services", "status": "Active"}]}, {"name": "Southern Highlands", "active": 4, "inactive": 0, "new": 1, "moved_in": 0, "moved_out": 0, "people": [{"name": "Elisha Hill", "role": "Senior Partner", "status": "Active"}, {"name": "Melissa Rofe", "role": "Partner", "status": "Active"}, {"name": "David Duff", "role": "Consultant", "status": "Active"}, {"name": "Martin Fenaughty", "role": "Consultant", "status": "New (internally promoted)"}]}, {"name": "Sydney (Bray)", "active": 2, "inactive": 0, "new": 0, "moved_in": 0, "moved_out": 0, "people": [{"name": "Daniela Zachariou", "role": "Managing Partner", "status": "Active"}, {"name": "John Cary", "role": "Client Director", "status": "Active"}]}, {"name": "Sydney CBD", "active": 14, "inactive": 0, "new": 2, "moved_in": 0, "moved_out": 4, "people": [{"name": "Paul Kuchta", "role": "Managing Partner", "status": "Active"}, {"name": "Barry Frank", "role": "Chairman", "status": "Active"}, {"name": "Mark Prag", "role": "Senior Partner", "status": "Active"}, {"name": "Suketu Majithia", "role": "Partner", "status": "Active"}, {"name": "Ming Lew", "role": "Partner", "status": "Active"}, {"name": "Scott Coombes", "role": "Senior Partner", "status": "Active"}, {"name": "John Newton", "role": "Client Director", "status": "Active"}, {"name": "Glenn Merchant", "role": "Consultant", "status": "Active"}, {"name": "Kenneth Fung", "role": "Partner", "status": "Active"}, {"name": "Jimmy Tran", "role": "Partner", "status": "Active"}, {"name": "Timothy Mok", "role": "Partner", "status": "Active"}, {"name": "Jared Pearson", "role": "Partner", "status": "Active"}, {"name": "Patrick Khzouz", "role": "Partner", "status": "New (partner as of July 2024, internally promoted)"}, {"name": "Kuldeep Negi", "role": "Partner", "status": "New (internally promoted)"}, {"name": "Andrew Howe", "role": "Client Director - Audit Services", "status": "Internal transfer -> North Sydney"}, {"name": "Tony Nunes", "role": "Senior Partner", "status": "Internal transfer -> KPG Tax"}, {"name": "Peter Cohilj", "role": "Client Director Tax Consulting", "status": "Internal transfer -> KPG Tax"}, {"name": "Lishi Huang", "role": "Senior Partner", "status": "Internal transfer -> KPG Tax"}]}, {"name": "Western Sydney", "active": 9, "inactive": 1, "new": 2, "moved_in": 0, "moved_out": 0, "people": [{"name": "Peter Berger", "role": "Senior Client Director", "status": "Active"}, {"name": "Charbel Geagea", "role": "Senior Partner", "status": "Active"}, {"name": "Tim Millard", "role": "Senior Partner", "status": "Active"}, {"name": "Andrew Zoghbi", "role": "Senior Partner", "status": "Active"}, {"name": "Melissa Vella", "role": "Partner", "status": "Active"}, {"name": "Mitchell Christison", "role": "Partner", "status": "New (internally promoted)"}, {"name": "Emma Micallef", "role": "Partner", "status": "Active"}, {"name": "Andrew Berger", "role": "Partner", "status": "Active"}, {"name": "Hayden Walker", "role": "Partner", "status": "New"}, {"name": "Wil Piepers", "role": "Senior Partner", "status": "Inactive - Retired"}]}, {"name": "Wollongong", "active": 4, "inactive": 0, "new": 0, "moved_in": 0, "moved_out": 0, "people": [{"name": "Troy Apps", "role": "Senior Partner", "status": "Active"}, {"name": "Ryan McCabe", "role": "Senior Partner", "status": "Active"}, {"name": "Marija Murray", "role": "Partner", "status": "Active"}, {"name": "Bill Bartlett", "role": "Senior Executive Consultant", "status": "Active"}]}], "United States": [{"name": "Burbank (nu Woodland Hills-Adv)", "active": 1, "inactive": 0, "new": 0, "moved_in": 0, "moved_out": 0, "people": [{"name": "Jeff Neumeister", "role": "Managing Partner", "status": "Active (office renamed to Woodland Hills - Advisory Services)"}]}, {"name": "Florida (US)", "active": 5, "inactive": 0, "new": 1, "moved_in": 0, "moved_out": 0, "people": [{"name": "Paul Horowitz", "role": "Managing Partner", "status": "Active"}, {"name": "Martha Ford", "role": "Senior Partner", "status": "Active"}, {"name": "Ana Herron", "role": "Senior Partner", "status": "Active"}, {"name": "Joan Gibbons", "role": "Senior Partner", "status": "Active"}, {"name": "Craig Kessler", "role": "Partner", "status": "New (partner as of September 2025)"}]}, {"name": "Malibu (US)", "active": 1, "inactive": 0, "new": 0, "moved_in": 0, "moved_out": 0, "people": [{"name": "Brett Kelly", "role": "Founder & CEO", "status": "Active"}]}, {"name": "Mission Viejo (US)", "active": 3, "inactive": 0, "new": 0, "moved_in": 0, "moved_out": 0, "people": [{"name": "James Howard", "role": "Senior Partner", "status": "Active"}, {"name": "Ryan Howard", "role": "Partner", "status": "Active"}, {"name": "Sheila Berman", "role": "Partner", "status": "Active"}]}, {"name": "Newport Beach (US)", "active": 0, "inactive": 1, "new": 0, "moved_in": 0, "moved_out": 1, "people": [{"name": "Brett Kelly", "role": "Founder & CEO", "status": "Internal transfer -> Management/Group (CEO-rol, niet locatie-gebonden)"}, {"name": "Nate Foersch", "role": "Partner", "status": "Inactive - Departed"}]}, {"name": "North Carolina (US)", "active": 4, "inactive": 0, "new": 0, "moved_in": 0, "moved_out": 1, "people": [{"name": "Joan Gibbons", "role": "Senior Partner", "status": "Active"}, {"name": "Paul Horowitz", "role": "Managing Partner", "status": "Active"}, {"name": "Martha Ford", "role": "Senior Partner", "status": "Active"}, {"name": "Ana Herron", "role": "Senior Partner", "status": "Active"}, {"name": "Craig Kessler", "role": "Partner", "status": "Internal transfer -> Florida"}]}, {"name": "San Angelo (US)", "active": 0, "inactive": 1, "new": 0, "moved_in": 0, "moved_out": 0, "people": [{"name": "Michael Hoyle", "role": "Partner", "status": "Inactive - Partnership ended"}]}, {"name": "Woodland Hills (US)", "active": 2, "inactive": 0, "new": 0, "moved_in": 0, "moved_out": 0, "people": [{"name": "Michael Landau", "role": "Senior Partner", "status": "Active"}, {"name": "Nate Foersch", "role": "Partner", "status": "Active"}]}], "Europe": [{"name": "Wexford (Ierland)", "active": 2, "inactive": 0, "new": 0, "moved_in": 0, "moved_out": 0, "people": [{"name": "Stefan Asple", "role": "Partner", "status": "Active"}, {"name": "Sean Bates", "role": "Partner", "status": "Active"}]}], "Asia": [{"name": "Hong Kong", "active": 1, "inactive": 0, "new": 0, "moved_in": 0, "moved_out": 0, "people": [{"name": "Kenneth Ko", "role": "Chief Financial Officer/Partner", "status": "Active"}]}, {"name": "Mumbai", "active": 0, "inactive": 0, "new": 0, "moved_in": 0, "moved_out": 0, "people": [{"name": "Steve Nicholls", "role": "Partner - Strata", "status": "Not Mumbai - active at North Sydney"}, {"name": "Marija Murray", "role": "Partner", "status": "Not Mumbai - active at Wollongong"}, {"name": "Meredith Lindsay", "role": "Partner", "status": "Not Mumbai - active at Central Coast"}, {"name": "Andrew Zoghbi", "role": "Senior Partner", "status": "Not Mumbai - active at Western Sydney"}, {"name": "Danny Chiha", "role": "Senior Partner", "status": "Not Mumbai - active at Brisbane CBD/Pittwater/Northern Beaches"}, {"name": "Natalie McDermott", "role": "Partner", "status": "Not Mumbai - active at Northern Beaches"}, {"name": "Bianca Woodhouse", "role": "Partner", "status": "Not Mumbai - active at Northern Beaches"}, {"name": "Ada Poon", "role": "Senior Partner - SMSF Specialist Advisor", "status": "Not Mumbai - active at North Sydney"}, {"name": "Scott Elwin", "role": "Senior Partner", "status": "Not Mumbai - active at Central Coast/Leeton"}, {"name": "Suketu Majithia", "role": "Senior Partner", "status": "Not Mumbai - active at Sydney CBD"}, {"name": "Adam Quinn", "role": "Partner", "status": "Not Mumbai - active at South West Sydney"}]}]}, "business_units": [{"name": "BU - KPG Finance Mortgages", "active": 1, "inactive": 0, "new": 0, "moved_in": 0, "moved_out": 0, "people": [{"name": "James Russell", "role": "Client Director - Mortgage/Finance", "status": "Active"}]}, {"name": "BU - KPG HR Consulting", "active": 2, "inactive": 0, "new": 0, "moved_in": 0, "moved_out": 0, "people": [{"name": "Debbie Innes", "role": "HR Specialist (Dungog)", "status": "Active"}, {"name": "Yvette Stewart", "role": "HR Specialist (Griffith)", "status": "Active"}]}, {"name": "BU - KPG Private Wealth", "active": 6, "inactive": 0, "new": 1, "moved_in": 0, "moved_out": 0, "people": [{"name": "Trent Doughty", "role": "Senior Investment Advisor", "status": "Active"}, {"name": "Steven Grogg", "role": "Senior Investment Advisor", "status": "Active"}, {"name": "David Varlamos", "role": "Senior Investment Advisor", "status": "Active"}, {"name": "Craig Marran", "role": "Senior Investment Advisor", "status": "New (partner as of May 2026)"}, {"name": "Leanna Katsikaris", "role": "Senior Insurance Advisor", "status": "Active"}, {"name": "Kim Lim", "role": "Operations Director", "status": "Active"}]}, {"name": "BU - KPG Tax", "active": 3, "inactive": 0, "new": 0, "moved_in": 3, "moved_out": 0, "people": [{"name": "Tony Nunes", "role": "Senior Partner", "status": "Internal transfer <- Sydney CBD"}, {"name": "Lishi Huang", "role": "Partner", "status": "Internal transfer <- Sydney CBD"}, {"name": "Peter Cohilj", "role": "Client Director", "status": "Internal transfer <- Sydney CBD"}]}], "kudos": {"ASIA": {"Australia": [{"contact": "Brett Kelly", "firm": "Kelly+Partners Group Holdings", "status": ""}, {"contact": "Daniel Kuchta", "firm": "Kelly+Partners South West Sydney", "status": ""}, {"contact": "Mark Simonson", "firm": "Kelly+Partners North Sydney", "status": ""}], "Bangladesh": [{"contact": "", "firm": "H M Enam & Co.", "status": "DEPARTED (country no longer in network)"}], "Cambodia": [{"contact": "Bonito Liv", "firm": "Fourmi & Partners", "status": ""}], "India": [{"contact": "Manas Piyush", "firm": "Xactitude", "status": "NEW (PDF listed PMH & Associates LLP)"}], "Indonesia": [{"contact": "Farhan Rekan", "firm": "KAP SES", "status": ""}], "Malaysia": [{"contact": "Henry Chuo", "firm": "Kudos LCL", "status": ""}, {"contact": "Benson Seah", "firm": "SBC", "status": "NEW (2nd firm, not in PDF)"}], "Nepal": [{"contact": "Sachet Lal Shrestha", "firm": "PLS", "status": "NEW (not in the 31 Mar 2025 PDF list)"}], "New Zealand": [{"contact": "Shawn Yuan & Cornelius Du Plessis", "firm": "Kudos Murray", "status": ""}], "Singapore": [{"contact": "Koh James", "firm": "LeeKimAudit", "status": ""}, {"contact": "Jimmy Chan", "firm": "JG Consultant", "status": ""}]}, "AFRICA": {"Cameroon": [{"contact": "Leslie Tita", "firm": "(Douala) - Cabinet Doh Leslie", "status": ""}], "Mauritius": [{"contact": "Mohuniish Keetarut", "firm": "MSK Associates", "status": ""}, {"contact": "Nitin Sobnack", "firm": "Kudos Alliance", "status": "NEW (2nd firm, not in PDF)"}], "Nigeria": [{"contact": "Chidi Onwukwe", "firm": "Kudos Nigeria", "status": ""}], "Zimbabwe": [{"contact": "Mutsa Magunje", "firm": "LAM Chartered Accountants", "status": ""}]}, "AMERICAS": {"Argentina": [{"contact": "Diego Valeggiani", "firm": "ILYG", "status": ""}], "Bolivia": [{"contact": "Hugo Montano", "firm": "HMS Assurance Group", "status": ""}, {"contact": "Walter Villarroel", "firm": "Bolivian American Consulting", "status": ""}], "Brazil": [{"contact": "Diego Moreira", "firm": "Moreira Auditores", "status": ""}], "Chile": [{"contact": "Raul Isidoro Canales Cabello", "firm": "Canales Consultores", "status": ""}], "Colombia": [{"contact": "Carlos Canon", "firm": "Canon y Canon", "status": "NEW (was not in the 31 Mar 2025 PDF list)"}], "Costa Rica": [{"contact": "Ruth Zarate", "firm": "Zarate y Cia", "status": ""}], "Dominican Republic": [{"contact": "Janick Goris", "firm": "Goris Miliano Consultores", "status": ""}, {"contact": "Elvis Martinez", "firm": "Auditores Asociados EMCP", "status": ""}], "Ecuador": [{"contact": "Daniel Martinez", "firm": "ACMAN", "status": ""}, {"contact": "Gabriel Uvillus", "firm": "Auditricont", "status": ""}], "El Salvador": [{"contact": "Salvador Ramos", "firm": "HM (= Honles & Mayora)", "status": ""}], "Guatemala": [{"contact": "", "firm": "Del Valle Ortiz", "status": ""}], "Honduras": [{"contact": "Julio Solares", "firm": "Del Valle Ortiz", "status": ""}, {"contact": "Ruth Yanes", "firm": "AFCT Auditores", "status": ""}], "Mexico": [{"contact": "Guadalupe Chevez & Gilberto Morales", "firm": "Gonzalez Chevez", "status": ""}], "Nicaragua": [{"contact": "", "firm": "Borrell Asociados", "status": "DEPARTED (country no longer in network)"}], "Panama": [{"contact": "Juan Carlos Acosta", "firm": "Arva Contadores", "status": ""}], "Paraguay": [{"contact": "Fabio Pessolani", "firm": "HP Auditores", "status": ""}], "Peru": [{"contact": "Frida Medina", "firm": "Estudio Caballero", "status": ""}], "Trinidad and Tobago": [{"contact": "Angela Lee Loy", "firm": "Aegis", "status": ""}], "Uruguay": [{"contact": "Faustino Merlo", "firm": "ABM Integra", "status": ""}], "USA": [{"contact": "Frida Medina (Miami)", "firm": "Estudio Caballero", "status": ""}]}, "EUROPE": {"Bulgaria": [{"contact": "Petya Georgieva", "firm": "Balkan Audit", "status": ""}], "Cyprus": [{"contact": "Christos Savvides", "firm": "Savvides & Associates", "status": ""}], "England": [{"contact": "Roland Parry", "firm": "Magee Gammon Chartered Accountants", "status": ""}, {"contact": "Sukh Kandola", "firm": "Xolun", "status": "NEW (replacing Allen Mills Howard)"}, {"contact": "", "firm": "Allen Mills Howard", "status": "DEPARTED"}], "Georgia": [{"contact": "Alexander Margishvili", "firm": "Kudos Georgia", "status": ""}], "Germany": [{"contact": "Peter Wienand Casares", "firm": "Wienand Casares", "status": ""}], "Greece": [{"contact": "Dimitris Dimitriou", "firm": "(Kudos Greece)", "status": ""}], "Ireland": [{"contact": "Stefan Asple", "firm": "Kelly+Partners Wexford", "status": ""}, {"contact": "Alan Crowe", "firm": "Crowe McLoughlin & Co (Carndonagh)", "status": ""}, {"contact": "Michael J Curtin", "firm": "Curtin O'Friel (Ennis)", "status": ""}, {"contact": "Denis Murphy", "firm": "Moriarty Murphy (Killarney)", "status": ""}], "Italy": [{"contact": "", "firm": "Italexpert", "status": "DEPARTED (country no longer in network)"}], "Luxembourg": [{"contact": "Maria Anagnostaki", "firm": "Abax Experts", "status": ""}], "Malta": [{"contact": "Christian Gravina", "firm": "GCS Malta", "status": ""}], "Spain": [{"contact": "Peter Wienand Casares", "firm": "Wienand Casares (Madrid)", "status": ""}], "Switzerland": [{"contact": "Peter Ruggle", "firm": "Ruggle Partner (Zurich/Luzern)", "status": ""}], "Turkey": [{"contact": "Ayca Kiziltas", "firm": "BD Key", "status": ""}], "Ukraine": [{"contact": "Viktoriia Biriuchenko", "firm": "Kudos Ukraine", "status": ""}], "Wales": [{"contact": "Steven Williams", "firm": "Butterfield Morgan", "status": ""}, {"contact": "Richard Morgan", "firm": "Morgan Hemp", "status": ""}]}, "MIDDLE EAST": {"Afghanistan": [{"contact": "Saqib Rehman Qureshi FCA", "firm": "(Kabul, rahbar.org)", "status": ""}], "Egypt": [{"contact": "Mohamed Atef", "firm": "mohamedatefoffice.com", "status": ""}, {"contact": "Hossam El Besher", "firm": "Audit & Advisory International Group", "status": ""}], "Kuwait": [{"contact": "Prof. Bader Almuhaini", "firm": "Kudos Kuwait", "status": "NEW (replacing Warba Auditing Office)"}], "Lebanon": [{"contact": "Dr Mowafak Alyafi", "firm": "Alyafi Group", "status": ""}], "Qatar": [{"contact": "Mohamed Nauzer Anwer", "firm": "MNA Partners (= Al Ansari Auditors)", "status": ""}], "Saudi Arabia": [{"contact": "Abdelgadir Bannaga", "firm": "Pioneers Accountants", "status": ""}], "UAE": [{"contact": "Massy Mathai BM", "firm": "PRS (Dubai)", "status": ""}]}}, "wrkpod_locations": [{"name": "WrkPod HQ", "location": "Dumaguete City (Negros Oriental)", "capacity": 800, "note": "Corporate HQ + first Dumaguete site"}, {"name": "WrkPod Northside", "location": "Dumaguete City (Negros Oriental)", "capacity": 500, "note": ""}, {"name": "WrkPod Downtown", "location": "Dumaguete City (Negros Oriental)", "capacity": 200, "note": ""}, {"name": "WrkPod Campus", "location": "Tanjay City (Negros Oriental)", "capacity": 600, "note": ""}, {"name": "WrkPod Cebu", "location": "Cebu Business Park, Cebu City", "capacity": 42, "note": ""}, {"name": "WrkPod Bacolod", "location": "O Square building, Bacolod City (Negros Occidental)", "capacity": 76, "note": ""}, {"name": "WrkPod Iloilo", "location": "Iloilo Business Park, Mandurriao", "capacity": 130, "note": ""}], "attrition_detail": {"Stephen Griffin": "Retired", "Mark Peper": "Retired", "Sally Barbaro": "Departed", "Dianne Hicken": "Retired", "Alison Elmer": "Retired", "Cathy Stewart": "Departed", "David Lee": "Retired", "Joel Russell": "Departed", "Tony Fenwicke": "Retired", "Chris Dent": "Departed", "Wil Piepers": "Retired", "Nate Foersch": "Departed", "Michael Hoyle": "Partnership ended"}, "revenue": {"kpis": {"fy2025_reported": 134.6, "fy2026_estimate": 156.85625, "fy2026_runrate": 164.243, "fy2026_npata": 10.50936875, "fy2026_yoy": 0.165351040118871}, "trajectory": [{"period": "FY2024 (Reported)", "reported": 108.143, "runrate": null}, {"period": "FY2025 (Reported)", "reported": 134.6, "runrate": 140.593}, {"period": "FY2026 (Estimate)", "reported": 156.85625, "runrate": 164.243}], "partnerships": [{"date": "2023-08-15T00:00:00", "name": "Bundall", "vintage": "FY2025", "runrate": 1.8}, {"date": "2023-12-01T00:00:00", "name": "Woodland Hills", "vintage": "FY2025", "runrate": 2.15}, {"date": "2024-01-02T00:00:00", "name": "Burbank", "vintage": "FY2025", "runrate": 4.4}, {"date": "2024-01-15T00:00:00", "name": "Bendigo", "vintage": "FY2025", "runrate": 0.5}, {"date": "2024-02-01T00:00:00", "name": "Brookvale", "vintage": "FY2025", "runrate": 1.4}, {"date": "2024-03-04T00:00:00", "name": "Lower North Shore", "vintage": "FY2025", "runrate": 1.1}, {"date": "2024-08-16T00:00:00", "name": "St Petersburg", "vintage": "FY2025", "runrate": 11.65}, {"date": "2024-10-01T00:00:00", "name": "UK - Kudos", "vintage": "FY2025", "runrate": 0.35}, {"date": "2024-12-12T00:00:00", "name": "Sydney", "vintage": "FY2025", "runrate": 3.6}, {"date": "2025-01-31T00:00:00", "name": "Hunter region", "vintage": "FY2025", "runrate": 0.9}, {"date": "2025-03-31T00:00:00", "name": "Ireland", "vintage": "FY2025", "runrate": 3.2}, {"date": "2025-07-31T00:00:00", "name": "Mission Viejo", "vintage": "FY2026", "runrate": 5}, {"date": "2025-08-29T00:00:00", "name": "Pittwater", "vintage": "FY2026", "runrate": 1}, {"date": "2025-10-16T00:00:00", "name": "WrkPod (Philippines)", "vintage": "FY2026", "runrate": 6.5}, {"date": "2025-10-31T00:00:00", "name": "Sydney CBD & Bowral", "vintage": "FY2026", "runrate": 4.2}, {"date": "2025-12-05T00:00:00", "name": "Southern Highlands", "vintage": "FY2026", "runrate": 2.95}, {"date": "2025-12-01T00:00:00", "name": "Narrandera, NSW", "vintage": "FY2026", "runrate": 0.8}, {"date": "2026-03-12T00:00:00", "name": "Hello AI Collective (UK)", "vintage": "FY2026", "runrate": 0.9}], "bridge": [{"label": "FY2025 reported revenue", "value": 134.6}, {"label": "+ New partnerships (FY2026 in-year contribution)", "value": 21.10625}, {"label": "+ Estimated organic growth", "value": 1.15}], "bridge_total": 156.85625, "partnerships_v2": [{"name": "Bundall", "date": "2023-08-15", "runrate": 1.8, "fy25": 0.225, "fy26": 0, "fy27": 0}, {"name": "Woodland Hills", "date": "2023-12-01", "runrate": 2.15, "fy25": 0.875, "fy26": 0, "fy27": 0}, {"name": "Burbank", "date": "2024-01-02", "runrate": 4.4, "fy25": 2.2, "fy26": 0, "fy27": 0}, {"name": "Bendigo", "date": "2024-01-15", "runrate": 0.5, "fy25": 0.270833333333333, "fy26": 0, "fy27": 0}, {"name": "Brookvale", "date": "2024-02-01", "runrate": 1.4, "fy25": 0.816666666666667, "fy26": 0, "fy27": 0}, {"name": "Lower North Shore", "date": "2024-03-04", "runrate": 1.1, "fy25": 0.733333333333333, "fy26": 0, "fy27": 0}, {"name": "St Petersburg", "date": "2024-08-16", "runrate": 11.65, "fy25": 10.325, "fy26": 1.45625, "fy27": 0}, {"name": "UK - Kudos", "date": "2024-10-01", "runrate": 0.35, "fy25": 0.3, "fy26": 0.0875, "fy27": 0}, {"name": "Sydney", "date": "2024-12-12", "runrate": 3.6, "fy25": 1.95, "fy26": 1.65, "fy27": 0}, {"name": "Hunter region", "date": "2025-01-31", "runrate": 0.9, "fy25": 0.375, "fy26": 0.525, "fy27": 0}, {"name": "Ireland", "date": "2025-03-31", "runrate": 3.2, "fy25": 0.8, "fy26": 2.4, "fy27": 0}, {"name": "Mission Viejo", "date": "2025-07-31", "runrate": 5.0, "fy25": 0, "fy26": 4.58333333333333, "fy27": 0.416666666666667}, {"name": "Pittwater", "date": "2025-08-29", "runrate": 1.0, "fy25": 0, "fy26": 0.833333333333333, "fy27": 0.166666666666667}, {"name": "WrkPod (Philippines)", "date": "2025-10-16", "runrate": 6.5, "fy25": 0, "fy26": 4.60416666666667, "fy27": 1.89583333333333}, {"name": "Sydney CBD & Bowral", "date": "2025-10-31", "runrate": 4.2, "fy25": 0, "fy26": 2.8, "fy27": 1.4}, {"name": "Southern Highlands", "date": "2025-12-05", "runrate": 2.95, "fy25": 0, "fy26": 1.475, "fy27": 1.475}, {"name": "Narrandera, NSW", "date": "2025-12-01", "runrate": 0.8, "fy25": 0, "fy26": 0.466666666666667, "fy27": 0.333333333333333}, {"name": "Hello AI Collective (UK)", "date": "2026-03-12", "runrate": 0.9, "fy25": 0, "fy26": 0.225, "fy27": 0.675}], "fy_breakdown": {"fy2025": {"base": 108.143, "new": 18.871, "organic": 7.55, "total": 134.564, "npata": 9.1}, "fy2026": {"base": 134.6, "new": 21.106, "organic": 1.15, "total": 156.856, "npata": 10.509}}, "bridge_2027": [{"label": "FY2026 revenue forecast", "value": 156.85625}, {"label": "+ New partnerships (FY2027 revenue)", "value": 6.3625}], "bridge_2027_total": 163.21875}, "dcf": {"dcf10": {"current_price": 3.96, "shares_outstanding": 45.27, "perpetuity_growth": "3,0%", "discount_rate": "10,0%", "fcf_year1": 12.0865, "growth_rate": 0.051243, "years": [{"year": 1, "fcf": 12.0865, "pv": 10.9877272727273}, {"year": 2, "fcf": 12.7058485195, "pv": 10.5007012557851}, {"year": 3, "fcf": 13.3569343151847, "pv": 10.0352624456685}, {"year": 4, "fcf": 14.0413837002977, "pv": 9.59045399924714}, {"year": 5, "fcf": 14.7609063252521, "pv": 9.16536148502778}, {"year": 6, "fcf": 15.517299448077, "pv": 8.75911100327733}, {"year": 7, "fcf": 16.3124524236948, "pv": 8.37086738947115}, {"year": 8, "fcf": 17.1483514232422, "pv": 7.99983249737257}, {"year": 9, "fcf": 18.0270843952234, "pv": 7.64524355821402}, {"year": 10, "fcf": 18.9508462808878, "pv": 7.30637161260689}], "sum_pv": 90.3609325193978, "tv": 278.848166704492, "pv_tv": 107.508039442644, "equity_value": 197.868971962042, "net_debt": 18.6, "enterprise_value": 179.268971962042, "intrinsic_value": 3.95999496271354, "upside": -1.27204203500508e-06}, "dcf20": {"current_price": 3.96, "shares_outstanding": 45.27, "perpetuity_growth": "3,0%", "discount_rate": 0.1, "fcf_year1": 12.0865, "growth_rate": 0.043073, "years": [{"year": 1, "fcf": 12.0865, "pv": 10.9877272727273}, {"year": 2, "fcf": 12.6071018145, "pv": 10.4190924086777}, {"year": 3, "fcf": 13.150127510956, "pv": 9.87988543272423}, {"year": 4, "fcf": 13.7165429532354, "pv": 9.36858339815269}, {"year": 5, "fcf": 14.3073556078601, "pv": 8.88374217351029}, {"year": 6, "fcf": 14.9236163359574, "pv": 8.42399236377264}, {"year": 7, "fcf": 15.5664212623961, "pv": 7.98803544259765}, {"year": 8, "fcf": 16.2369137254313, "pv": 7.57464008474241}, {"year": 9, "fcf": 16.9362863103268, "pv": 7.18263868828411}, {"year": 10, "fcf": 17.6657829705715, "pv": 6.81092407682234}, {"year": 11, "fcf": 18.4267012404629, "pv": 6.45844637234846}, {"year": 12, "fcf": 19.2203945429934, "pv": 6.12421002994966}, {"year": 13, "fcf": 20.0482745971437, "pv": 5.80727102597244}, {"year": 14, "fcf": 20.9118139288665, "pv": 5.50673419170377}, {"year": 15, "fcf": 21.8125484902246, "pv": 5.22175068503911}, {"year": 16, "fcf": 22.752080391344, "pv": 4.95151559299618}, {"year": 17, "fcf": 23.7320807500404, "pv": 4.69526565830301}, {"year": 18, "fcf": 24.7542926641869, "pv": 4.45227712363917}, {"year": 19, "fcf": 25.8205343121114, "pv": 4.22186368744153}, {"year": 20, "fcf": 26.932702186537, "pv": 4.00337456550064}], "sum_pv": 138.961970274905, "tv": 396.295475030472, "pv_tv": 58.9067971780808, "equity_value": 197.868767452986, "net_debt": 18.6, "enterprise_value": 179.268767452986, "intrinsic_value": 3.9599904451731, "upside": -2.41283507696707e-06}}, "fwd_dcf": {"fwd10": {"current_price": 3.96, "shares_outstanding": 45.27, "perpetuity_growth": 0.03, "discount_rate": 0.1, "growth_rate": 0.15, "fcf_year1": 12.0865, "fcf_years": [12.0865, 13.899475, 15.98439625, 18.3820556875, 21.139364040625, 24.3102686467187, 27.9568089437266, 32.1503302852855, 36.9728798280784, 42.5188118022901], "net_debt": 18.6}, "fwdagm": {"current_price": 3.96, "shares_outstanding": 45.27, "perpetuity_growth": 0.03, "discount_rate": 0.1, "growth_rate": 0.15, "fcf_year1": 16, "fcf_years": [16, 20, 25, 32, 40, 46, 52.9, 60.835, 69.96025, 80.4542875], "net_debt": 18.6}, "fwd20": {"current_price": 3.96, "shares_outstanding": 45.27, "perpetuity_growth": 0.03, "discount_rate": 0.1, "growth_rate": 0.15, "fcf_year1": 12.0865, "fcf_years": [12.0865, 13.899475, 15.98439625, 18.3820556875, 21.139364040625, 24.3102686467187, 27.9568089437266, 32.1503302852855, 36.9728798280784, 42.5188118022901, 48.8966335726336, 56.2311286085287, 64.6657978998079, 74.3656675847791, 85.520517722496, 98.3485953808704, 113.100884688001, 130.066017391201, 149.575919999881, 172.012307999863], "net_debt": 18.6}}, "performance": {"plan": {"years": ["FY07", "FY08", "FY09", "FY10", "FY11", "FY12", "FY13", "FY14", "FY15", "FY16", "FY17", "FY18", "FY19", "FY20", "FY21", "FY22", "FY23", "FY24", "FY25", "FY26", "FY27", "FY28", "FY29", "FY30", "FY31"], "revenue": [1, 3, 6, 8, 8, 8, 13, 17, 20, 21, 30, 39, 40, 46, 49, 65, 87, 108, 135, 157, 198, 250, 315, 397, 500], "ebitda_years": ["FY18", "FY19", "FY20", "FY21", "FY22", "FY23", "FY24", "FY25", "FY26", "FY27", "FY28", "FY29", "FY30", "FY31"], "ebitda": [14, 11, 14, 16, 20, 20, 30, 34, 55, 69, 88, 110, 139, 175], "npata_years": ["FY24", "FY25", "FY26", "FY27", "FY28", "FY29", "FY30", "FY31"], "npata": [8, 9, 11, 16, 20, 25, 32, 40], "historical_cutoff": "FY25", "cagr_since_ipo": 0.205, "current_run_rate": 164.2, "disclaimer": "This is a plan only and not a forecast or guidance", "source": "KP+GH 2025 AGM Presentation (25 Nov 2025), slide 10; run-rate updated to $164.2m per 1H26 Results (Feb 2026), slide 13", "npata_cagr_since_ipo": 0.131}, "share_price": {"years": ["FY17", "FY18", "FY19", "FY20", "FY21", "FY22", "FY23", "FY24", "FY25", "1H26", "FY26"], "price": [1.0, 1.23, 0.89, 0.88, 3.4, 3.88, 4.72, 8.25, 10.77, 8.2, 3.96], "source": "KP+GH 1H26 Results Presentation (Feb 2026), slide 20 'KPG Performance Scoreboard' - actual KPG.ASX per-share market value at each fiscal year end (30 June), 1H26 = 31 Dec 2025 FY26 (30 Jun 2026) closing added from current KPG.AX market price as of 10 Jul 2026 (TradingView), since the fiscal year has now closed."}}, "valuation_multiples": {"years": ["FY18", "FY19", "FY20", "FY21", "FY22", "FY23", "FY24", "FY25", "1H26", "FY26"], "market_cap": [56.0, 40.5, 40.0, 153.5, 174.6, 212.4, 371.2, 483.8, 371.3, 179.3], "pe_npata": [13.0, 12.7, 10.2, 30.1, 27.7, 40.1, 46.4, 53.2, 33.1, 16.0], "ev": [67.4, 55.2, 55.2, 169.2, 206.0, 252.3, 416.4, 542.2, 448.4, 256.4], "ev_ebitda": [4.6, 5.1, 4.1, 10.6, 10.3, 12.8, 13.9, 15.8, 11.6, 6.6], "note": "Market Cap = KPG.ASX share price x weighted average shares outstanding for that year. P/NPATA = Market Cap / Underlying NPATA attributable to parent shareholders (a P/E-style multiple). EV = Market Cap + Group Net Debt. EV/EBITDA = EV / Group Underlying EBITDA (pre AASB 16). 1H26/FY26 NPATA and EBITDA are TTM (trailing twelve month) estimates based on the 1H26 run-rate, since full FY26 audited figures are not yet published.", "source": "Computed from KP+GH AGM (Nov 2025) and 1H26 Results (Feb 2026) presentations; FY26 share price is the current KPG.ASX price as of 10 Jul 2026."}, "hello_ai": {"kpg_stake": 0.501, "deal_date": "12 Mar 2026", "founder": "Daniel (Dan) Boyles", "founder_role_after_deal": "Head of AI, KP+GH Group (retains 49.90%)", "min_commitment_years": 10, "run_rate_at_deal_gbp": 500000, "people_trained": 13500, "deployments": 78, "presence": ["UK", "US", "UAE"], "partners": ["Microsoft", "Lenovo", "Sage", "Monster"], "team": [{"name": "Daniel (Dan) Boyles", "role": "Founder & Head of AI (KP+GH Group)", "since": "Founder (Mar 2026 - KPG stake)"}, {"name": "Luis Otton", "role": "Group COO", "since": "Nov 2025"}, {"name": "Daniel Tudorana-Clark", "role": "Managing Director, EMEA", "since": "May 2026"}, {"name": "Sean Gorman", "role": "Director & Head of Partnerships", "since": "Jan 2026"}, {"name": "Zoe Hobden", "role": "Operations Executive", "since": "Jan 2026"}, {"name": "Dragana Spasova", "role": "Marketing Lead", "since": "Jun 2026"}, {"name": "Benji Brew", "role": "Junior Consultant, EMEA Delivery", "since": "Apr 2026"}, {"name": "Ethan Craven", "role": "Junior Consultant, EMEA Delivery", "since": "May 2026"}], "hub": [{"label": "What", "value": "Online learning platform for practical AI training (Copilot, ChatGPT, Claude)"}, {"label": "Launched", "value": "13-14 May 2026, at Accountex London (stand 1650)"}, {"label": "Positioning", "value": "Part of Hello AI Collective — part of the KP+GH group since March 2026"}, {"label": "Goal", "value": "Move individuals and teams from \"AI overwhelm\" to confident, compliant use of AI"}]}}
+</script>
+<script>
+
+const DATA = JSON.parse(document.getElementById('dashboard-data').textContent);
+
+function classify(status){
+  if(!status) return 'unknown';
+  const s = String(status);
+  if(s.startsWith('Internal transfer ->')) return 'moved_out';
+  if(s.startsWith('Internal transfer <-')) return 'moved_in';
+  if(s.startsWith('New')) return 'new';
+  if(s.startsWith('Not Mumbai')) return 'neutral';
+  if(s.startsWith('Inactive')) return 'inactive';
+  if(s.startsWith('Active')) return 'active';
+  return 'unknown';
+}
+
+function officeTotals(offices){
+  let active=0, inactive=0, neu=0;
+  offices.forEach(o=>{ active+=o.active; inactive+=o.inactive; neu+=o.new; });
+  return {active, inactive, neu};
+}
+
+// -------- Hero cards --------
+const regionKeys = Object.keys(DATA.regions);
+let grandActive=0, grandInactiveLocal=0, grandNew=0;
+regionKeys.forEach(r=>{
+  const t = officeTotals(DATA.regions[r]);
+  grandActive += t.active; grandInactiveLocal += t.inactive; grandNew += t.neu;
+});
+const buT = officeTotals(DATA.business_units);
+grandActive += buT.active; grandInactiveLocal += buT.inactive; grandNew += buT.neu;
+
+// Gededuplideerde attrition (1 persoon = 1 keer, ook als hij op 2 locaties stond)
+const attrition = DATA.attrition_detail || {};
+const attritionCounts = {Retired:0, Departed:0, 'Partnership ended':0, 'Reason unknown':0};
+Object.values(attrition).forEach(reason=>{
+  if(attritionCounts[reason]===undefined) attritionCounts['Reason unknown']++;
+  else attritionCounts[reason]++;
+});
+const grandInactive = Object.keys(attrition).length; // uniek, gededupliceerd
+
+let kudosTotal=0, kudosNew=0, kudosGone=0;
+Object.values(DATA.kudos).forEach(continent=>{
+  Object.values(continent).forEach(firms=>{
+    firms.forEach(f=>{
+      if(f.status && f.status.startsWith('DEPARTED')){ kudosGone++; }
+      else {
+        kudosTotal++;
+        if(f.status && f.status.startsWith('NEW')) kudosNew++;
+      }
+    });
+  });
+});
+
+let wrkpodCap = 0;
+DATA.wrkpod_locations.forEach(l=>{ if(typeof l.capacity === 'number') wrkpodCap += l.capacity; });
+
+document.getElementById('updatedLine').innerHTML =
+  `<span><b>${grandActive + kudosTotal}</b> people/firms tracked network-wide</span>` +
+  `<span>Kelly+Partners: <b>${regionKeys.length} regions</b></span>` +
+  `<span>Kudos International: <b>51 countries</b></span>` +
+  `<span>WrkPod: <b>${DATA.wrkpod_locations.length} sites</b></span>`;
+
+// -------- Attrition breakdown card --------
+const attritionWrap = document.getElementById('attritionWrap');
+const attritionMax = Math.max(...Object.values(attritionCounts), 1);
+const attritionPct = grandActive ? ((grandInactive/grandActive)*100).toFixed(1) : '0.0';
+const barClassMap = {'Retired':'retire','Departed':'left','Partnership ended':'special','Reason unknown':'other'};
+attritionWrap.innerHTML = `
+  <div class="attrition-headline">
+    <div class="val mono">${grandInactive}</div>
+    <div class="lbl">Unique partners departed &middot; ${attritionPct}% of ${grandActive} active partners<br>(deduplicated — partners listed at multiple offices count once)</div>
+    <div style="margin-top:10px;"><span class="pill up">+${grandNew} new since baseline</span></div>
+  </div>
+  <div class="attrition-bars">
+    ${Object.keys(attritionCounts).map(cat=>{
+      const n = attritionCounts[cat];
+      const w = (n/attritionMax)*100;
+      return `<div class="attrition-bar-row">
+        <span>${cat}</span>
+        <div class="attrition-bar-track"><div class="attrition-bar-fill ${barClassMap[cat]}" style="width:${w}%"></div></div>
+        <span class="mono" style="text-align:right">${n}</span>
+      </div>`;
+    }).join('')}
+  </div>
+`;
+
+// -------- KPG region tabs + office grid --------
+const regionTabs = document.getElementById('regionTabs');
+const officeGrid = document.getElementById('officeGrid');
+
+function statusBadgeCounts(offices){
+  let n=0,g=0,m=0;
+  offices.forEach(o=>{ n+=o.new; g+=o.inactive; m+=(o.moved_in+o.moved_out); });
+  return {n,g,m};
+}
+
+function renderOffices(offices){
+  officeGrid.innerHTML = offices.map(o=>{
+    const badges = [];
+    if(o.new>0) badges.push(`<span class="badge new">+${o.new} new</span>`);
+    if(o.inactive>0) badges.push(`<span class="badge gone">-${o.inactive} left</span>`);
+    if(o.moved_in>0) badges.push(`<span class="badge move">+${o.moved_in} transferred in</span>`);
+    if(o.moved_out>0) badges.push(`<span class="badge move">-${o.moved_out} transferred out</span>`);
+
+    const people = o.people.map(p=>{
+      const cls = classify(p.status);
+      let tagHtml = '';
+      if(cls==='new') tagHtml = `<span class="status-tag new">NEW</span>`;
+      else if(cls==='inactive'){
+        if(p.status.includes('Retired')) tagHtml = `<span class="status-tag retire">RETIRED</span>`;
+        else if(p.status.includes('Partnership ended')) tagHtml = `<span class="status-tag moved">PARTNERSHIP ENDED</span>`;
+        else tagHtml = `<span class="status-tag inactive">LEFT</span>`;
+      }
+      else if(cls==='moved_out') tagHtml = `<span class="status-tag moved">&rarr; ${p.status.replace('Internal transfer -> ','')}</span>`;
+      else if(cls==='moved_in') tagHtml = `<span class="status-tag moved">&larr; ${p.status.replace('Internal transfer <- ','')}</span>`;
+      return `<li>
+        <div>
+          <div class="person-name">${p.name}</div>
+          <div class="person-role">${p.role}</div>
+        </div>
+        ${tagHtml}
+      </li>`;
+    }).join('');
+
+    return `<div class="office-card">
+      <div class="oc-name"><span>${o.name}</span><span class="oc-total mono">${o.active}</span></div>
+      <div class="badge-row">${badges.join('') || '<span class="badge" style="background:#EEF1F3;color:#5B6B7A;">unchanged</span>'}</div>
+      <ul class="person-list">${people}</ul>
+    </div>`;
+  }).join('');
+}
+
+function renderRegionTabs(){
+  const allKeys = [...regionKeys, '__BU__'];
+  regionTabs.innerHTML = allKeys.map((key,i)=>{
+    const offices = key==='__BU__' ? DATA.business_units : DATA.regions[key];
+    const t = officeTotals(offices);
+    const label = key==='__BU__' ? 'Business Units' : key;
+    return `<div class="region-tab ${i===0?'active':''}" data-key="${key}">
+      ${label} <span class="count mono">${t.active}</span>
+    </div>`;
+  }).join('');
+
+  document.querySelectorAll('.region-tab').forEach(tab=>{
+    tab.addEventListener('click', ()=>{
+      document.querySelectorAll('.region-tab').forEach(t=>t.classList.remove('active'));
+      tab.classList.add('active');
+      const key = tab.getAttribute('data-key');
+      const offices = key==='__BU__' ? DATA.business_units : DATA.regions[key];
+      renderOffices(offices);
+    });
+  });
+
+  renderOffices(DATA.regions[regionKeys[0]]);
+}
+renderRegionTabs();
+
+// -------- Kudos continent grid --------
+const continentGrid = document.getElementById('continentGrid');
+const continentLabels = {ASIA:'Asia', AFRICA:'Africa', AMERICAS:'Americas', EUROPE:'Europe', 'MIDDLE EAST':'Middle East'};
+
+continentGrid.innerHTML = Object.keys(DATA.kudos).map(continent=>{
+  const countries = DATA.kudos[continent];
+  let count=0;
+  Object.values(countries).forEach(firms=>{ firms.forEach(f=>{ if(!f.status.startsWith('DEPARTED')) count++; }); });
+
+  const rows = Object.keys(countries).map(country=>{
+    const firms = countries[country];
+    const lines = firms.map(f=>{
+      let tag = '';
+      if(f.status && f.status.startsWith('NEW')) tag = `<span class="status-tag new">NEW</span>`;
+      else if(f.status && f.status.startsWith('DEPARTED')) tag = `<span class="status-tag inactive">LEFT</span>`;
+      const kpgTag = f.firm && f.firm.includes('Kelly+Partners') ? ` <span class="status-tag moved">KP+GH</span>` : '';
+      return `<div class="firm-line"><span class="fname">${f.contact ? f.contact + ' &middot; ' : ''}${f.firm}</span>${tag}${kpgTag}</div>`;
+    }).join('');
+    return `<div class="country-row"><div class="country-name">${country}</div>${lines}</div>`;
+  }).join('');
+
+  return `<div class="continent-card">
+    <div class="cc-head"><span>${continentLabels[continent]||continent}</span><span class="mono">${count}</span></div>
+    <div class="cc-body">${rows}</div>
+  </div>`;
+}).join('');
+
+// -------- WrkPod tracker --------
+const wrkpodBody = document.getElementById('wrkpodBody');
+let totalCap = 0;
+wrkpodBody.innerHTML = DATA.wrkpod_locations.map(l=>{
+  const capDisplay = typeof l.capacity === 'number' ? l.capacity.toLocaleString() : l.capacity;
+  if(typeof l.capacity === 'number') totalCap += l.capacity;
+  return `<tr>
+    <td>${l.name}</td>
+    <td>${l.location}</td>
+    <td class="num">${capDisplay}</td>
+  </tr>`;
+}).join('') + `<tr class="total-row"><td>Total known capacity</td><td></td><td class="num">${totalCap.toLocaleString()}</td></tr>`;
+
+document.getElementById('wrkpodCurrent').textContent = totalCap.toLocaleString() + ' desks';
+const pct = Math.min(100, (totalCap/10000)*100);
+document.getElementById('progressFill').style.width = pct.toFixed(1) + '%';
+document.getElementById('progressPct').textContent = pct.toFixed(1) + '% of 2028 target';
+document.getElementById('progressRemaining').textContent = (10000-totalCap).toLocaleString() + ' desks remaining';
+
+// -------- Revenue & Growth tab --------
+const REV = DATA.revenue;
+const fmtM = n => n==null ? '—' : ('$' + Number(n).toLocaleString(undefined,{minimumFractionDigits:1,maximumFractionDigits:1}) + 'm');
+
+const revenueKpiCards = document.getElementById('revenueKpiCards');
+revenueKpiCards.innerHTML = `
+  <div class="ledger-card">
+    <div class="lc-label">FY2025 Reported Revenue</div>
+    <div class="lc-value mono">${fmtM(REV.kpis.fy2025_reported)}</div>
+    <div class="lc-delta"><span class="pill flat">Actual, full year</span></div>
+  </div>
+  <div class="ledger-card">
+    <div class="lc-label">FY2026 Revenue Estimate</div>
+    <div class="lc-value mono">${fmtM(REV.kpis.fy2026_estimate)}</div>
+    <div class="lc-delta"><span class="pill up">+${(REV.kpis.fy2026_yoy*100).toFixed(1)}% YoY</span></div>
+  </div>
+  <div class="ledger-card">
+    <div class="lc-label">FY2026 Run-Rate Revenue</div>
+    <div class="lc-value mono">${fmtM(REV.kpis.fy2026_runrate)}</div>
+    <div class="lc-delta"><span class="pill flat">If every partnership ran a full year</span></div>
+  </div>
+  <div class="ledger-card">
+    <div class="lc-label">FY2026E NPATA to Parent</div>
+    <div class="lc-value mono">${fmtM(REV.kpis.fy2026_npata)}</div>
+    <div class="lc-delta"><span class="pill flat">Est. at current margin</span></div>
+  </div>
+`;
+
+const revenueBars = document.getElementById('revenueBars');
+const fb = REV.fy_breakdown;
+const maxRev = Math.max(fb.fy2026.total, fb.fy2026.total*1.05);
+function segBar(segments, total, runrate){
+  const widthPct = v => (v/maxRev)*100;
+  let offset = 0;
+  const segHtml = segments.map(s=>{
+    const w = widthPct(s.value);
+    const html = `<div class="rev-seg" style="left:${widthPct(offset)}%; width:${w}%; background:${s.color};" title="${s.label}: ${fmtM(s.value)}"></div>`;
+    offset += s.value;
+    return html;
+  }).join('');
+  const runPct = runrate ? widthPct(runrate) : 0;
+  return `<div class="rev-bar-track" style="position:relative;">
+    ${runrate ? `<div class="rev-bar-fill runrate" style="width:${runPct}%"></div>` : ''}
+    ${segHtml}
+  </div>`;
+}
+const navyC = 'var(--navy)', slateC = '#5C7A9C', greenC = 'var(--green)';
+revenueBars.innerHTML = `
+  <div class="rev-bar-row">
+    <div class="rev-bar-labels"><span class="period">FY2024 (Reported)</span><span class="figures">${fmtM(108.143)}</span></div>
+    ${segBar([{label:'FY2024 reported revenue', value:108.143, color:navyC}], 108.143, null)}
+  </div>
+  <div class="rev-bar-row">
+    <div class="rev-bar-labels"><span class="period">FY2025 (Reported)</span><span class="figures">${fmtM(fb.fy2025.total)}  &middot;  run-rate ${fmtM(REV.trajectory[1].runrate)}</span></div>
+    ${segBar([
+      {label:'FY2024 base revenue', value: fb.fy2025.base, color: navyC},
+      {label:'New partnerships (FY2025 contribution)', value: fb.fy2025.new, color: slateC},
+      {label:'Organic growth', value: fb.fy2025.organic, color: greenC},
+    ], fb.fy2025.total, REV.trajectory[1].runrate)}
+  </div>
+  <div class="rev-bar-row">
+    <div class="rev-bar-labels"><span class="period">FY2026 (Estimate)</span><span class="figures">${fmtM(fb.fy2026.total)}  &middot;  run-rate ${fmtM(REV.trajectory[2].runrate)}</span></div>
+    ${segBar([
+      {label:'FY2025 base revenue', value: fb.fy2026.base, color: navyC},
+      {label:'New partnerships (FY2026 contribution)', value: fb.fy2026.new, color: slateC},
+      {label:'Organic growth', value: fb.fy2026.organic, color: greenC},
+    ], fb.fy2026.total, REV.trajectory[2].runrate)}
+  </div>
+  <div class="rev-bar-legend">
+    <span><span class="rev-swatch solid" style="background:${navyC}"></span>Prior-year base</span>
+    <span><span class="rev-swatch solid" style="background:${slateC}"></span>New partnerships</span>
+    <span><span class="rev-swatch solid" style="background:${greenC}"></span>Organic growth</span>
+    <span><span class="rev-swatch hatch"></span>Full run-rate (if 12 months traded)</span>
+  </div>
+`;
+
+const revenuePartnershipBody = document.getElementById('revenuePartnershipBody');
+revenuePartnershipBody.innerHTML = REV.partnerships_v2.map(p=>{
+  const d = new Date(p.date);
+  const dateStr = d.toLocaleDateString('en-GB', {day:'numeric', month:'short', year:'numeric'});
+  const fy25cell = p.fy25 > 0 ? fmtM(p.fy25) : '<span style="color:var(--ink-soft)">—</span>';
+  const fy26cell = p.fy26 > 0 ? fmtM(p.fy26) : '<span style="color:var(--ink-soft)">—</span>';
+  const fy27cell = (p.fy27 || 0) > 0 ? fmtM(p.fy27) : '<span style="color:var(--ink-soft)">—</span>';
+  return `<tr><td>${dateStr}</td><td>${p.name}</td><td class="num">${fmtM(p.runrate)}</td><td class="num">${fy25cell}</td><td class="num">${fy26cell}</td><td class="num">${fy27cell}</td></tr>`;
+}).join('') + `<tr class="total-row"><td colspan="2">Total</td><td class="num">${fmtM(REV.partnerships_v2.reduce((a,p)=>a+p.runrate,0))}</td><td class="num">${fmtM(REV.partnerships_v2.reduce((a,p)=>a+p.fy25,0))}</td><td class="num">${fmtM(REV.partnerships_v2.reduce((a,p)=>a+p.fy26,0))}</td><td class="num">${fmtM(REV.partnerships_v2.reduce((a,p)=>a+(p.fy27||0),0))}</td></tr>`;
+
+const revenueBridgeBody = document.getElementById('revenueBridgeBody');
+revenueBridgeBody.innerHTML = REV.bridge.map(b=>{
+  return `<tr><td>${b.label}</td><td class="num">${fmtM(b.value)}</td></tr>`;
+}).join('') + `<tr class="total-row"><td>FY2026 revenue forecast</td><td class="num">${fmtM(REV.bridge_total)}</td></tr>`;
+
+const revenueBridge2027Body = document.getElementById('revenueBridge2027Body');
+revenueBridge2027Body.innerHTML = REV.bridge_2027.map(b=>{
+  return `<tr><td>${b.label}</td><td class="num">${fmtM(b.value)}</td></tr>`;
+}).join('') + `<tr class="total-row"><td>FY2027 revenue forecast</td><td class="num">${fmtM(REV.bridge_2027_total)}</td></tr>`;
+
+// -------- Valuation / Reverse DCF tab --------
+const DCF = DATA.dcf;
+const fmtM2 = n => n==null ? '—' : ('$' + Number(n).toLocaleString(undefined,{minimumFractionDigits:1,maximumFractionDigits:1}) + 'm');
+const fmtPrice = n => '$' + Number(n).toFixed(2);
+const fmtPct = n => (n*100).toFixed(2) + '%';
+
+let currentDcfKey = 'dcf10';
+
+function renderDcf(key){
+  const d = DCF[key];
+  const nYears = d.years.length;
+
+  document.getElementById('dcfKpiCards').innerHTML = `
+    <div class="ledger-card">
+      <div class="lc-label">Current Share Price (KPG.AX)</div>
+      <div class="lc-value mono">${fmtPrice(d.current_price)}</div>
+      <div class="lc-delta"><span class="pill flat">Shares outstanding: ${d.shares_outstanding}m</span></div>
+    </div>
+    <div class="ledger-card">
+      <div class="lc-label">Implied Growth Rate (Yr 1-${nYears})</div>
+      <div class="lc-value mono">${fmtPct(d.growth_rate)}</div>
+      <div class="lc-delta"><span class="pill flat">Solved so intrinsic value = share price</span></div>
+    </div>
+    <div class="ledger-card">
+      <div class="lc-label">Intrinsic Value per Share</div>
+      <div class="lc-value mono">${fmtPrice(d.intrinsic_value)}</div>
+      <div class="lc-delta"><span class="${Math.abs(d.upside)<0.001 ? 'pill flat' : (d.upside>0?'pill up':'pill down')}">${d.upside>=0?'+':''}${fmtPct(d.upside)} vs current price</span></div>
+    </div>
+  `;
+
+  document.getElementById('dcfInputsTable').querySelector('tbody').innerHTML = `
+    <tr><td>Current stock price</td><td class="num">${fmtPrice(d.current_price)}</td></tr>
+    <tr><td>Shares outstanding (fully diluted)</td><td class="num">${d.shares_outstanding}m</td></tr>
+    <tr><td>Perpetuity growth rate</td><td class="num">${d.perpetuity_growth}</td></tr>
+    <tr><td>Desired return (discount rate)</td><td class="num">${fmtPct(d.discount_rate)}</td></tr>
+    <tr><td>FCF Year 1</td><td class="num">${fmtM2(d.fcf_year1)}</td></tr>
+    <tr><td>Growth rate (solved)</td><td class="num">${fmtPct(d.growth_rate)}</td></tr>
+  `;
+
+  document.getElementById('dcfBuildTable').querySelector('tbody').innerHTML = `
+    <tr><td>Sum of discounted cash flows (Yr 1-${nYears})</td><td class="num">${fmtM2(d.sum_pv)}</td></tr>
+    <tr><td>Terminal value (TV)</td><td class="num">${fmtM2(d.tv)}</td></tr>
+    <tr><td>Present value of TV</td><td class="num">${fmtM2(d.pv_tv)}</td></tr>
+    <tr class="total-row"><td>Equity value</td><td class="num">${fmtM2(d.equity_value)}</td></tr>
+    <tr><td>Net debt (parent)</td><td class="num">${fmtM2(d.net_debt)}</td></tr>
+    <tr class="total-row"><td>Enterprise value</td><td class="num">${fmtM2(d.enterprise_value)}</td></tr>
+    <tr class="total-row"><td>Intrinsic value per share</td><td class="num">${fmtPrice(d.intrinsic_value)}</td></tr>
+  `;
+
+  const yearHeader = document.getElementById('dcfYearHeader');
+  yearHeader.innerHTML = '<th>Metric</th>' + d.years.map(y=>`<th style="text-align:right">Yr ${y.year}</th>`).join('');
+
+  const yearBody = document.getElementById('dcfYearBody');
+  yearBody.innerHTML = `
+    <tr><td>FCF</td>${d.years.map(y=>`<td class="num">${fmtM2(y.fcf)}</td>`).join('')}</tr>
+    <tr><td>Present value</td>${d.years.map(y=>`<td class="num">${fmtM2(y.pv)}</td>`).join('')}</tr>
+  `;
+}
+
+document.querySelectorAll('#valuation .dcf-tab').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    document.querySelectorAll('#valuation .dcf-tab').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    currentDcfKey = btn.getAttribute('data-dcf');
+    renderDcf(currentDcfKey);
+  });
+});
+renderDcf(currentDcfKey);
+
+// -------- Forward DCF (growth rate as input, live-interactive) --------
+const FWD = DATA.fwd_dcf;
+let currentFwdKey = 'fwd10';
+
+function computeForward(key, growthPct){
+  const d = FWD[key];
+  const g = growthPct / 100;
+  const r = d.discount_rate;
+  const gPerp = d.perpetuity_growth;
+  const isAgm = (key === 'fwdagm');
+  const nYears = d.fcf_years.length;
+
+  const fcf = [isAgm ? d.fcf_years[0] : d.fcf_year1];
+  for(let i=1; i<nYears; i++){
+    if(isAgm && i<=4){
+      fcf.push(d.fcf_years[i]);
+    } else {
+      fcf.push(fcf[i-1]*(1+g));
+    }
+  }
+  const pv = fcf.map((f,i)=> f/Math.pow(1+r, i+1));
+  const sumPv = pv.reduce((a,b)=>a+b, 0);
+  const fcfPerp = fcf[nYears-1]*(1+gPerp);
+  const perpValue = fcfPerp/(r-gPerp);
+  const discPerp = perpValue/Math.pow(1+r,nYears);
+  const equityValue = discPerp + sumPv;
+  const enterpriseValue = equityValue - d.net_debt;
+  const intrinsic = enterpriseValue/d.shares_outstanding;
+  const upside = (intrinsic - d.current_price)/d.current_price;
+
+  return {fcf, pv, sumPv, perpValue, discPerp, equityValue, enterpriseValue, intrinsic, upside, nYears,
+          shares: d.shares_outstanding, price: d.current_price, netDebt: d.net_debt,
+          perpetuityGrowth: gPerp, discountRate: r, fcfYear1: d.fcf_year1};
+}
+
+function renderForward(){
+  const growthPct = parseFloat(document.getElementById('fwdGrowthSlider').value);
+  document.getElementById('fwdGrowthLabel').textContent = growthPct.toFixed(1) + '%';
+  document.getElementById('fwdAgmNote').style.display = (currentFwdKey==='fwdagm') ? 'block' : 'none';
+
+  const c = computeForward(currentFwdKey, growthPct);
+  const nYears = c.nYears;
+  document.getElementById('fwdGrowthRangeLabel').textContent = `Growth rate, Year 1-${nYears}`;
+
+  document.getElementById('fwdKpiCards').innerHTML = `
+    <div class="ledger-card">
+      <div class="lc-label">Current Share Price (KPG.AX)</div>
+      <div class="lc-value mono">${fmtPrice(c.price)}</div>
+      <div class="lc-delta"><span class="pill flat">Shares outstanding: ${c.shares}m</span></div>
+    </div>
+    <div class="ledger-card">
+      <div class="lc-label">Growth Rate (Yr 1-${nYears}), set by you</div>
+      <div class="lc-value mono">${growthPct.toFixed(1)}%</div>
+      <div class="lc-delta"><span class="pill flat">Drag the slider above to change</span></div>
+    </div>
+    <div class="ledger-card">
+      <div class="lc-label">Intrinsic Value per Share</div>
+      <div class="lc-value mono">${fmtPrice(c.intrinsic)}</div>
+      <div class="lc-delta"><span class="${Math.abs(c.upside)<0.005 ? 'pill flat' : (c.upside>0?'pill up':'pill down')}">${c.upside>=0?'+':''}${fmtPct(c.upside)} vs current price</span></div>
+    </div>
+  `;
+
+  document.getElementById('fwdInputsTable').querySelector('tbody').innerHTML = `
+    <tr><td>Current stock price</td><td class="num">${fmtPrice(c.price)}</td></tr>
+    <tr><td>Shares outstanding (fully diluted)</td><td class="num">${c.shares}m</td></tr>
+    <tr><td>Perpetuity growth rate</td><td class="num">${fmtPct(c.perpetuityGrowth)}</td></tr>
+    <tr><td>Desired return (discount rate)</td><td class="num">${fmtPct(c.discountRate)}</td></tr>
+    <tr><td>Growth rate (input, adjustable)</td><td class="num">${growthPct.toFixed(1)}%</td></tr>
+    <tr><td>Unlevered FCF Year 1</td><td class="num">${fmtM2(c.fcfYear1)}</td></tr>
+  `;
+
+  document.getElementById('fwdBuildTable').querySelector('tbody').innerHTML = `
+    <tr><td>Sum of discounted cash flows (Yr 1-${nYears})</td><td class="num">${fmtM2(c.sumPv)}</td></tr>
+    <tr><td>Perpetuity value</td><td class="num">${fmtM2(c.perpValue)}</td></tr>
+    <tr><td>Discounted perpetuity value</td><td class="num">${fmtM2(c.discPerp)}</td></tr>
+    <tr class="total-row"><td>Equity value</td><td class="num">${fmtM2(c.equityValue)}</td></tr>
+    <tr><td>Net debt (parent)</td><td class="num">${fmtM2(c.netDebt)}</td></tr>
+    <tr class="total-row"><td>Enterprise value</td><td class="num">${fmtM2(c.enterpriseValue)}</td></tr>
+    <tr class="total-row"><td>Intrinsic value per share</td><td class="num">${fmtPrice(c.intrinsic)}</td></tr>
+  `;
+
+  const yearHeader = document.getElementById('fwdYearHeader');
+  yearHeader.innerHTML = '<th>Metric</th>' + c.fcf.map((_,i)=>`<th style="text-align:right">Yr ${i+1}</th>`).join('');
+  const yearBody = document.getElementById('fwdYearBody');
+  yearBody.innerHTML = `
+    <tr><td>FCF</td>${c.fcf.map(f=>`<td class="num">${fmtM2(f)}</td>`).join('')}</tr>
+    <tr><td>Present value</td>${c.pv.map(p=>`<td class="num">${fmtM2(p)}</td>`).join('')}</tr>
+  `;
+}
+
+document.getElementById('fwdGrowthSlider').addEventListener('input', renderForward);
+document.querySelectorAll('#valuation .fwd-tab').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    document.querySelectorAll('#valuation .fwd-tab').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    currentFwdKey = btn.getAttribute('data-fwd');
+    const d = FWD[currentFwdKey];
+    document.getElementById('fwdGrowthSlider').value = d.growth_rate*100;
+    renderForward();
+  });
+});
+renderForward();
+
+// -------- Performance tab (combined chart) --------
+const PERF = DATA.performance;
+
+document.getElementById('planCagr').textContent = fmtPct(PERF.plan.cagr_since_ipo);
+document.getElementById('npataCagr').textContent = fmtPct(PERF.plan.npata_cagr_since_ipo);
+document.getElementById('planRunRate').textContent = fmtM2(PERF.plan.current_run_rate);
+
+// Bouw een gemeenschappelijke jaar-as (FY07-FY31) en vul Revenue/EBITDA/NPATA per jaar in
+const allYears = PERF.plan.years; // FY07..FY31
+const histCutoffIdx = allYears.indexOf(PERF.plan.historical_cutoff);
+
+const revenueData = allYears.map((y,i) => PERF.plan.revenue[i]);
+const ebitdaData = allYears.map(y => {
+  const idx = PERF.plan.ebitda_years.indexOf(y);
+  return idx >= 0 ? PERF.plan.ebitda[idx] : null;
+});
+const npataData = allYears.map(y => {
+  const idx = PERF.plan.npata_years.indexOf(y);
+  return idx >= 0 ? PERF.plan.npata[idx] : null;
+});
+
+const navyC2 = '#1F2942', goldC2 = '#BF8F00', greenC2 = '#1E6E4E', brickC2 = '#A03F2A';
+
+function barColorForIdx(i, base){
+  const isPlan = allYears.indexOf(allYears[i]) > histCutoffIdx;
+  return isPlan ? base + '66' : base;
+}
+
+const perfChart = new Chart(document.getElementById('perfChart'), {
+  type: 'bar',
+  data: {
+    labels: allYears,
+    datasets: [
+      {
+        label: 'Revenue ($m)',
+        data: revenueData,
+        backgroundColor: allYears.map((l,i)=>barColorForIdx(i, navyC2)),
+        order: 3,
+      },
+      {
+        label: 'EBITDA ($m)',
+        data: ebitdaData,
+        backgroundColor: allYears.map((l,i)=>barColorForIdx(i, goldC2)),
+        order: 2,
+      },
+      {
+        label: 'NPATA ($m)',
+        data: npataData,
+        backgroundColor: allYears.map((l,i)=>barColorForIdx(i, greenC2)),
+        order: 1,
+      },
+    ]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    interaction: { mode: 'index', intersect: false },
+    plugins: {
+      legend: { position: 'bottom', labels: { font: { family: 'IBM Plex Mono', size: 11 }, color: '#5B6B7A' } },
+      tooltip: {
+        callbacks: {
+          label: (ctx) => ctx.parsed.y == null ? null : `${ctx.dataset.label}: $${ctx.parsed.y}m`
+        }
+      }
+    },
+    scales: {
+      x: { grid: { display: false }, ticks: { font: { family: 'IBM Plex Mono', size: 10 }, color: '#5B6B7A' } },
+      y: {
+        title: { display: true, text: 'Revenue / EBITDA / NPATA ($m)', font: { family: 'IBM Plex Mono', size: 10 }, color: '#5B6B7A' },
+        ticks: { font: { family: 'IBM Plex Mono', size: 10 }, color: '#5B6B7A' },
+        grid: { color: '#DDE3E9' },
+      },
+    }
+  }
+});
+
+// -------- Valuation multiples chart --------
+const VAL = DATA.valuation_multiples;
+document.getElementById('multipleNote').textContent = VAL.note;
+
+const multipleChart = new Chart(document.getElementById('multipleChart'), {
+  type: 'line',
+  data: {
+    labels: VAL.years,
+    datasets: [
+      { label: 'P / NPATA (P/E-style)', data: VAL.pe_npata, borderColor: navyC2, backgroundColor: navyC2, pointRadius: 4, tension: 0.15 },
+      { label: 'EV / EBITDA', data: VAL.ev_ebitda, borderColor: brickC2, backgroundColor: brickC2, pointRadius: 4, tension: 0.15 },
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: {
+      legend: { position: 'bottom', labels: { font: { family: 'IBM Plex Mono', size: 11 }, color: '#5B6B7A' } },
+      tooltip: { callbacks: { label: (ctx) => `${ctx.dataset.label}: ${ctx.parsed.y.toFixed(1)}x` } },
+    },
+    scales: {
+      x: { grid: { display: false }, ticks: { font: { family: 'IBM Plex Mono', size: 10 }, color: '#5B6B7A' } },
+      y: { title: { display: true, text: 'Multiple (x)', font: { family: 'IBM Plex Mono', size: 10 }, color: '#5B6B7A' },
+           ticks: { font: { family: 'IBM Plex Mono', size: 10 }, color: '#5B6B7A', callback: (v)=>v+'x' },
+           grid: { color: '#DDE3E9' } },
+    }
+  }
+});
+
+document.getElementById('multipleBody').innerHTML = VAL.years.map((y,i)=>`
+  <tr>
+    <td>${y}</td>
+    <td class="num">${fmtM2(VAL.market_cap[i])}</td>
+    <td class="num">${VAL.pe_npata[i].toFixed(1)}x</td>
+    <td class="num">${fmtM2(VAL.ev[i])}</td>
+    <td class="num">${VAL.ev_ebitda[i].toFixed(1)}x</td>
+  </tr>
+`).join('');
+
+// -------- Hello AI Collective tab --------
+const HAI = DATA.hello_ai;
+document.getElementById('helloAiKpiCards').innerHTML = `
+  <div class="ledger-card">
+    <div class="lc-label">KP+GH Controlling Stake</div>
+    <div class="lc-value mono">${(HAI.kpg_stake*100).toFixed(2)}%</div>
+    <div class="lc-delta"><span class="pill flat">Announced ${HAI.deal_date}</span></div>
+  </div>
+  <div class="ledger-card">
+    <div class="lc-label">People Trained</div>
+    <div class="lc-value mono">${HAI.people_trained.toLocaleString()}+</div>
+    <div class="lc-delta"><span class="pill flat">Global footprint: ${HAI.presence.join(', ')}</span></div>
+  </div>
+  <div class="ledger-card">
+    <div class="lc-label">Deployments to date</div>
+    <div class="lc-value mono">${HAI.deployments}</div>
+    <div class="lc-delta"><span class="pill flat">Consultancies, global firms, household brands</span></div>
+  </div>
+`;
+
+document.getElementById('helloAiTeamBody').innerHTML = HAI.team.map(p=>`
+  <tr><td>${p.name}</td><td>${p.role}</td><td class="mono" style="font-size:12px; color:var(--ink-soft);">${p.since||'—'}</td></tr>
+`).join('');
+
+document.getElementById('helloAiPartners').innerHTML = HAI.partners.map(p=>`
+  <span class="badge" style="background:var(--gold-soft); color:var(--gold); font-size:12px; padding:5px 12px;">${p}</span>
+`).join('');
+
+document.getElementById('helloAiHubBody').innerHTML = HAI.hub.map(h=>`
+  <tr><td style="font-weight:600; width:40%;">${h.label}</td><td>${h.value}</td></tr>
+`).join('');
+
+// -------- Tab switching --------
+const navLinks = document.querySelectorAll('.section-nav button');
+const panels = document.querySelectorAll('.tab-panel');
+navLinks.forEach(link=>{
+  link.addEventListener('click', ()=>{
+    const target = link.getAttribute('data-tab');
+    navLinks.forEach(l=>l.classList.remove('active'));
+    link.classList.add('active');
+    panels.forEach(p=>{ p.style.display = (p.id === target) ? '' : 'none'; });
+    if(target === 'performance' && typeof perfChart !== 'undefined'){ setTimeout(()=>{perfChart.resize(); if(typeof multipleChart !== 'undefined') multipleChart.resize();}, 50); }
+    window.scrollTo({top: document.querySelector('main').offsetTop - 80, behavior:'smooth'});
+  });
+});
+
+</script>
+</body>
+</html>
